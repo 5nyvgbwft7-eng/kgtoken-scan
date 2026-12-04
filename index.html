@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="KG.TOKEN Scan">
 <meta property="og:title" content="KG.TOKEN Scan">
 <meta property="og:description" content="ИИ + рыноктун чыныгы маалыматы: кирүү, стоп-лосс жана 3 максат.">
-<style>[hidden]{display:none!important}html,body{overflow-x:hidden}:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}</style>
+<style>[hidden]{display:none!important}html,body{overflow-x:hidden}:root{padding-bottom:env(safe-area-inset-bottom)}body{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}#pbadge{margin-left:0!important;margin-top:8px}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -283,8 +283,8 @@ $('go').onclick=async()=>{if(!isPrem())return demoGo();if(busy)return;if(!img){t
 function drawLive(p){const box=$('smp');if(!box||!p.y)return;const im=box.querySelector('img');box.querySelector('canvas.ov')?.remove();const c=document.createElement('canvas');c.className='ov';box.appendChild(c);
  const W=c.width=im.naturalWidth,H=c.height=im.naturalHeight,x=c.getContext('2d'),s=W/600,px=(p.plotX&&p.plotX[1]>0.3?p.plotX[1]:.86)*W;
  const line=(yf,col,lab,dash)=>{if(yf==null)return;const y=yf*H;x.setLineDash(dash?[10*s,8*s]:[]);x.strokeStyle=col;x.lineWidth=2.6*s;x.beginPath();x.moveTo(0,y);x.lineTo(px,y);x.stroke();x.setLineDash([]);x.font=`800 ${13*s}px Montserrat`;const w=x.measureText(lab).width+14*s;const lx=Math.max(4*s,px-w-6*s);x.fillStyle=col;x.fillRect(lx,y-12*s,w,24*s);x.fillStyle='#fff';x.fillText(lab,lx+7*s,y+5*s)};
- const y=p.y,tg=y.targets||[];if(y.entry!=null&&y.stop!=null){const top=tg.length?tg[tg.length-1]:null;if(top!=null){x.fillStyle='rgba(34,197,94,.10)';x.fillRect(0,Math.min(top,y.entry)*H,px,Math.abs(y.entry-top)*H)}x.fillStyle='rgba(244,63,94,.13)';x.fillRect(0,Math.min(y.entry,y.stop)*H,px,Math.abs(y.stop-y.entry)*H)}
- const f=n=>String(n);tg.forEach((yy,i)=>line(yy,'#16A34A',(L==='ru'?'Цель ':'Максат ')+(i+1)+' · '+f(p.targets[i]),true));line(y.entry,'#0EA5E9',(L==='ru'?'Вход ':'Кирүү ')+f(p.entry));line(y.stop,'#E11D48','Stop · '+f(p.stop))}
+ const y=p.y,tg=y.targets||[];if(p.decision!=='wait'&&y.entry!=null&&y.stop!=null){const top=tg.length?tg[tg.length-1]:null;if(top!=null){x.fillStyle='rgba(34,197,94,.10)';x.fillRect(0,Math.min(top,y.entry)*H,px,Math.abs(y.entry-top)*H)}x.fillStyle='rgba(244,63,94,.13)';x.fillRect(0,Math.min(y.entry,y.stop)*H,px,Math.abs(y.stop-y.entry)*H)}
+ const f=n=>String(n);(p.key_levels||[]).forEach((k,i)=>{const yy=y.keys&&y.keys[i];if(yy==null)return;const col=k.type==='support'?'#22C55E':k.type==='resistance'?'#F43F5E':'#F5B83D';line(yy,col,(k.label?k.label+' · ':'')+f(k.price),true)});if(p.decision!=='wait'){tg.forEach((yy,i)=>line(yy,'#16A34A',(L==='ru'?'Цель ':'Максат ')+(i+1)+' · '+f(p.targets[i]),true));line(y.entry,'#0EA5E9',(L==='ru'?'Вход ':'Кирүү ')+f(p.entry));line(y.stop,'#E11D48','Stop · '+f(p.stop))}}
 // ---------- render real result ----------
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderLive(p,noImg){const x=t(),f=n=>String(n),W=p.decision==='wait';const res=$('res');res.hidden=false;
@@ -297,6 +297,7 @@ function renderLive(p,noImg){const x=t(),f=n=>String(n),W=p.decision==='wait';co
  <div class="sig"><div class="side ${W?'':p.decision}" style="${W?'background:rgba(245,184,61,.12);color:var(--y);border:1px solid rgba(245,184,61,.35)':''}">${W?x.wait+' ⏸':p.decision==='long'?'LONG ↑':'SHORT ↓'}</div><div class="qual"><small>${x.q}</small><b>${p.quality}/10</b><div class="bar"><i style="width:${p.quality*10}%;${p.quality<5?'background:var(--y)':''}"></i></div></div></div>
  <p class="txt" style="margin-bottom:6px">${esc(p.summary)}</p>
  ${W&&p.wait_for?`<h3>${x.waitFor}</h3><div class="lock" style="margin:0">${esc(p.wait_for)}</div>`:''}
+ ${(p.key_levels||[]).length?`<h3>${L==='ru'?'Ключевые уровни':'Негизги деңгээлдер'}</h3>${p.key_levels.map(k=>`<div class="lv"><span class="${k.type==='support'?'tp':k.type==='resistance'?'sl':''}" style="${k.type==='trigger'?'color:var(--y)':''}">${esc(k.label||k.type)}</span><b class="mono">${k.price}</b><button data-c="${k.price}">${x.copy}</button></div>`).join('')}`:''}
  ${lv}
  ${p.entry_zone&&!W?`<div class="lv"><span>${x.zone}</span><b class="mono">${f(p.entry_zone[0])} – ${f(p.entry_zone[1])}</b></div>`:''}
  <div class="grid2"><div class="kv"><small>${x.asset}</small><b>${esc(p.symbol||'—')}</b></div><div class="kv"><small>${x.tfk}</small><b>${esc(p.tf||'—')}</b></div><div class="kv"><small>${x.src}</small><b>${esc(p.exchange||p.source||'—')}</b></div>${W?'':`<div class="kv"><small>${x.rr}</small><b>1:${p.rr[p.rr.length-1]}</b></div>`}</div>
