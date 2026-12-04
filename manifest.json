@@ -1,0 +1,1 @@
+{"name": "KG.TOKEN Scan", "short_name": "KG Scan", "start_url": "/", "display": "standalone", "background_color": "#070C0B", "theme_color": "#070C0B", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KG.TOKEN Scan — ИИ менен графиктин анализи</title>
+<meta name="description" content="Графиктин скриншотун жүктөңүз: ИИ рыноктун чыныгы маалыматы менен анализдеп, кирүү, стоп-лосс жана 3 максатты берет.">
+<meta name="theme-color" content="#070C0B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KG.TOKEN Scan">
+<meta property="og:title" content="KG.TOKEN Scan">
+<meta property="og:description" content="ИИ + рыноктун чыныгы маалыматы: кирүү, стоп-лосс жана 3 максат.">
+<style>[hidden]{display:none!important}html,body{overflow-x:hidden}:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070C0B;--sf:#0E1614;--sf2:#14201D;--line:#1F2E2A;--ink:#E8F1EE;--mut:#8BA19A;--g:#22C55E;--g2:#16A34A;--r:#F43F5E;--y:#F5B83D;--b:#38BDF8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header{position:relative;z-index:5;background:rgba(7,12,11,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:10px;height:60px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#22C55E,#0E7A3A);display:grid;place-items:center;font-weight:900;font-size:13px;color:#04140A;letter-spacing:-.5px}
+.brand{font-weight:900;font-size:16px;letter-spacing:-.3px;white-space:nowrap}.brand span{color:var(--g)}
+.sp{flex:1}
+.lang{display:flex;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:3px}
+.lang button{border:0;background:none;color:var(--mut);font:inherit;font-weight:800;font-size:12px;padding:6px 9px;border-radius:7px}
+.lang button.on{background:var(--sf2);color:var(--ink)}
+.acc{border:1px solid var(--line);background:var(--sf);color:var(--ink);font:inherit;font-weight:700;font-size:13px;padding:8px 12px;border-radius:10px}
+.hero{padding:28px 0 6px}
+.tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--g);background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);padding:5px 10px;border-radius:30px}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}
+h1{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:14px 0 10px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--g)}
+.lead{color:var(--mut);font-size:15px;line-height:1.5;margin:0}
+.ticker{display:flex;gap:3px;align-items:flex-end;height:46px;margin:20px 0 4px;overflow:hidden}
+.ticker b{flex:1;border-radius:2px;min-width:4px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}
+.drop{border:1.5px dashed #2E4740;border-radius:16px;padding:26px 14px;text-align:center;cursor:pointer;display:block}
+.drop .pl{width:46px;height:46px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;margin:0 auto 10px;font-size:26px;color:var(--g)}
+.drop b{display:block;font-size:16px}.drop small{display:block;color:var(--mut);font-size:12.5px;margin-top:5px;line-height:1.4}
+.prev{position:relative;border-radius:14px;overflow:hidden;background:#000}
+.prev img,.prev canvas{display:block;width:100%}
+.prev canvas.ov,.smp canvas.ov{position:absolute;inset:0;width:100%;height:100%}
+.scanline{position:absolute;left:0;right:0;height:90px;background:linear-gradient(180deg,transparent,rgba(34,197,94,.38));border-bottom:3px solid var(--g);box-shadow:0 6px 18px rgba(34,197,94,.6);top:-90px;animation:sc 1.25s ease-in-out infinite alternate}
+@keyframes sc{from{top:-90px}to{top:calc(100% - 3px)}}
+.other{width:100%;margin-top:10px;border:1px solid var(--line);background:var(--sf2);color:var(--ink);font:inherit;font-weight:700;padding:11px;border-radius:12px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:14px}
+.modes button{border:0;background:none;color:var(--mut);font:inherit;font-weight:800;font-size:14px;padding:10px 0;border-radius:10px}
+.modes button.on{background:var(--sf2);color:var(--ink);box-shadow:inset 0 0 0 1px #2E4740}
+.mdesc{font-size:12.5px;color:var(--mut);text-align:center;margin:9px 0 0;line-height:1.4;min-height:34px}
+.go{width:100%;margin-top:12px;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:900;font-size:17px;color:#03140A;background:linear-gradient(180deg,#34D96F,#1FAF52);box-shadow:0 4px 0 #0E6E30;cursor:pointer}
+.go:disabled{opacity:.45;cursor:default}
+.steps{margin:14px 0 0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--mut);padding:5px 0}
+.steps li i{width:18px;height:18px;border-radius:50%;border:2px solid #2E4740;flex:none}
+.steps li.ok{color:var(--ink)}.steps li.ok i{border-color:var(--g);background:var(--g)}
+.steps li.run i{border-color:var(--g);border-top-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sig{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.side{font-weight:900;font-size:22px;padding:8px 16px;border-radius:12px;letter-spacing:.5px}
+.side.long{background:rgba(34,197,94,.14);color:var(--g);border:1px solid rgba(34,197,94,.35)}
+.side.short{background:rgba(244,63,94,.12);color:var(--r);border:1px solid rgba(244,63,94,.35)}
+.qual{margin-left:auto;text-align:right}.qual small{display:block;color:var(--mut);font-size:11px;font-weight:700}.qual b{font-size:20px}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px;width:92px}.bar i{display:block;height:100%;background:var(--g)}
+.lv{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.lv span{flex:1;font-size:14px;font-weight:700}.lv span small{color:var(--mut);font-weight:600;margin-left:4px}
+.lv b{font-size:15px}
+.lv button{border:1px solid var(--line);background:var(--sf2);color:var(--mut);font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px}
+.tp{color:var(--g)}.sl{color:var(--r)}.en{color:var(--b)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kv{background:var(--sf2);border-radius:12px;padding:10px 12px}.kv small{display:block;color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.kv b{font-size:14px;display:block;margin-top:3px}
+h3{font-size:15px;margin:18px 0 8px}
+.tf{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid var(--line)}
+.tf .p{font-weight:800}.tf .t{color:var(--mut)}
+.pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:20px}
+.pill.up{background:rgba(34,197,94,.14);color:var(--g)}.pill.dn{background:rgba(244,63,94,.12);color:var(--r)}.pill.fl{background:rgba(245,184,61,.12);color:var(--y)}
+.txt{font-size:14px;line-height:1.55;color:#CFE0DA;margin:0}
+ul.why{margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#CFE0DA}
+.warn{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25);border-radius:12px;padding:11px 12px;font-size:13.5px;line-height:1.5;margin-top:10px}
+.demo{font-size:12px;color:var(--y);background:rgba(245,184,61,.08);border:1px solid rgba(245,184,61,.25);padding:8px 10px;border-radius:10px;margin-bottom:12px;line-height:1.4}
+.save{width:100%;margin-top:14px;border:1px solid var(--line);background:var(--sf2);color:var(--ink);font:inherit;font-weight:800;padding:13px;border-radius:12px}
+.plans{display:grid;gap:10px;margin-top:6px}
+.plan{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--sf2);position:relative;cursor:pointer}
+.plan.on{border-color:var(--g);background:rgba(34,197,94,.07)}
+.plan .n{flex:1}.plan .n b{display:block;font-size:16px}.plan .n small{color:var(--mut);font-size:12.5px}
+.plan .pr{text-align:right}.plan .pr b{font-size:19px;display:block}.plan .pr small{color:var(--mut);font-size:12px}
+.badge{position:absolute;top:-10px;right:14px;background:var(--g);color:#03140A;font-size:11px;font-weight:900;padding:3px 8px;border-radius:20px}
+.feat{list-style:none;padding:0;margin:14px 0 0}.feat li{font-size:13.5px;padding:5px 0 5px 24px;position:relative;color:#CFE0DA}.feat li::before{content:"✓";position:absolute;left:2px;color:var(--g);font-weight:900}
+details{border-top:1px solid var(--line);padding:12px 0}details summary{font-weight:700;font-size:14.5px;cursor:pointer;list-style:none}details summary::after{content:"+";float:right;color:var(--mut)}details[open] summary::after{content:"–"}
+details p{font-size:13.5px;color:var(--mut);line-height:1.55;margin:8px 0 0}
+footer{color:var(--mut);font-size:12px;line-height:1.55;text-align:center;margin-top:24px}
+footer button{border:0;background:none;color:var(--mut);font:inherit;text-decoration:underline;padding:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--sf);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font-size:19px;margin:0 0 10px;display:flex;justify-content:space-between}.sheet h2 button{border:0;background:var(--sf2);color:var(--ink);width:34px;height:34px;border-radius:10px;font-size:18px}
+.sheet p,.sheet li{font-size:13.5px;line-height:1.6;color:#CFE0DA}
+.inst{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:14px}
+.inst .il{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,#22C55E,#0E7A3A);display:grid;place-items:center;font-weight:900;color:#04140A;flex:none}
+.inst .it{flex:1;min-width:0;line-height:1.2}.inst .it b{display:block;font-size:16px}.inst .it small{display:block;font-size:12.5px;color:var(--mut);font-weight:600;margin-top:3px}
+.pbtn{flex:none;border:0;border-radius:22px;padding:10px 18px;font:inherit;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:7px;background:var(--g);color:#03140A;box-shadow:0 3px 0 #0E6E30}
+.pbtn svg{width:17px;height:17px}
+.smp{position:relative;border-radius:14px;overflow:hidden;margin-bottom:12px}.smp img{display:block;width:100%}
+.wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.wm span{transform:rotate(-18deg);font-weight:900;font-size:46px;letter-spacing:3px;color:rgba(245,184,61,.22);border:5px solid rgba(245,184,61,.22);padding:4px 22px;border-radius:14px}
+.lock{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.3);border-radius:14px;padding:13px;font-size:13.5px;line-height:1.5;margin:4px 0 14px}.lock b{color:var(--g)}
+.lock .go{margin-top:10px;padding:13px;font-size:15px}
+.ish li{font-size:14px;line-height:1.6;margin-bottom:6px}
+.ain{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;font-weight:600;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin:0 0 10px}.ain:focus{outline:none;border-color:var(--g)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#07110E;font-weight:800;font-size:14px;padding:11px 16px;border-radius:12px;z-index:30}
+</style>
+
+</head>
+<body>
+<header><div class="wrap hd"><div class="logo">KG</div><div class="brand">KG.TOKEN <span>Scan</span></div><div class="sp"></div><div class="lang"><button data-l="ky" class="on">КЫ</button><button data-l="ru">РУ</button></div><button class="acc" id="acc">Кирүү</button></div></header>
+
+<main class="wrap">
+ <div class="inst" id="inst"><div class="il">KG</div><div class="it"><b>KG.TOKEN Scan</b><small>Скачать приложение</small></div><button class="pbtn" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Скачать</button></div>
+ <section class="hero">
+  <div class="tag"><i></i><span data-t="tag"></span></div>
+  <h1 data-t="h1"></h1>
+  <p class="lead" data-t="lead"></p>
+  <div class="ticker" id="ticker"></div>
+ </section>
+
+ <section class="card" id="up">
+  <label class="drop" id="drop"><input type="file" accept="image/*" id="file" hidden><div class="pl">+</div><b data-t="pick"></b><small data-t="pickS"></small></label>
+  <div id="pv" hidden><div class="prev" id="prev"></div><button class="other" id="other" data-t="other"></button></div>
+  <div class="modes" id="modes"><button data-m="quick">Quick</button><button data-m="pro" class="on">Pro</button><button data-m="deep">Deep</button></div>
+  <p class="mdesc" id="mdesc"></p>
+  <button class="go" id="go" data-t="go"></button>
+  <ul class="steps" id="steps" hidden></ul>
+ </section>
+
+ <section class="card" id="res" hidden></section>
+
+ <section class="card">
+  <h3 style="margin-top:0" data-t="plansT"></h3>
+  <div class="plans" id="plans"></div>
+  <ul class="feat" id="feat"></ul>
+  <button class="go" id="buy" data-t="buy"></button>
+ </section>
+
+ <section class="card">
+  <h3 style="margin-top:0" data-t="faqT"></h3>
+  <div id="faq"></div>
+ </section>
+
+ <footer><p data-t="disc"></p><p><button id="ofr" data-t="ofr"></button> · <button id="priv" data-t="priv"></button></p><p>© KG.TOKEN Scan</p></footer>
+</main>
+
+<div id="mod"></div>
+
+<script>
+const T={ky:{tag:'ИИ + рыноктун чыныгы маалыматы',h1:'Графикти <em>ИИ</em> менен анализдеп, даяр сигнал алыңыз',lead:'Каалаган биржадан же терминалдан скриншот жүктөңүз. ИИ графикти окуп, активдин 1D / 4H / 1H тарыхын текшерип, кирүү, стоп-лосс жана 3 максатты графиктин өзүнө белгилейт.',pick:'Скриншот тандаңыз',pickS:'Binance, Bybit, OKX, TradingView, MT4/MT5 — PNG же JPG',other:'＋ Башка скриншот',go:'Анализдөө',
+ modes:{quick:'Тез: 10 секундда негизги деңгээлдер жана багыт.',pro:'Толук анализ: скриншот + активдин 3 таймфреймдеги тарыхы, индикаторлор, колдоо/каршылык.',deep:'Эң кылдат: Pro анализинен кийин ИИ өз жыйынтыгын экинчи жолу текшерип, тобокелдиктерди салыштырат.'},
+ st:['Скриншот окулууда','Актив жана таймфрейм аныкталууда','Рыноктун маалыматы жүктөлүүдө: 1D · 4H · 1H','RSI, EMA, ATR, көлөм эсептелүүдө','Колдоо жана каршылык деңгээлдери','Соода планы түзүлүүдө','Экинчи текшерүү (Deep)'],
+ demo:'<b>Бул чыныгы анализ эмес — ҮЛГҮ.</b> Жазылуудан кийин ИИ дал ушундай анализди <b>сиздин скриншотуңуз</b> боюнча жасайт.',sub:'Премиум сатып алуу',smpT:'Үлгү: анализ ушундай көрүнөт',
+ q:'Сигналдын сапаты',entry:'Кирүү',stop:'Стоп-лосс',tgt:'Максат',copy:'Көчүрүү',copied:'Көчүрүлдү',asset:'Актив',tfk:'Таймфрейм',src:'Булак',rr:'Тобокел / пайда',mtf:'Таймфреймдер боюнча',why:'Эмне үчүн',cancel:'Сценарий жокко чыгат, эгер',risk:'Тобокелдик',save:'Анализди сактоо',
+ plansT:'Тарифтер',plans:[['1 ай','',3450,''],['5 ай','айына 2 898 сом',14490,'−16%'],['1 жыл','айына 2 416 сом',28990,'−30%']],buy:'Премиум сатып алуу',
+ feat:['Quick, Pro жана Deep анализдер','Активдин чыныгы тарыхы: 1D · 4H · 1H','Кирүү, стоп жана 3 максат графикте','Кыргызча жана орусча'],
+ faqT:'Көп берилүүчү суроолор',faq:[['Кайсы скриншоттор иштейт?','Шамдар (свечалар) көрүнгөн каалаган график: Binance, Bybit, OKX, TradingView, MT4/MT5. Баанын шкаласы жана монетанын аты көрүнсө, анализ тагыраак болот.'],['ИИ кантип анализдейт?','Анализ 7 этаптан турат жана ар бир этапта ИИ менен сервер бирге иштейт.<br><br><b>1. Скриншотту окуу.</b> ИИ сүрөттөн активдин атын (BTC, ETH, SOL, алтын, валюта жуптары ж.б.), таймфреймди, биржаны же терминалды, учурдагы бааны жана баанын шкаласын аныктайт. Шамдардын түзүлүшүн окуйт: тренд өйдөбү, ылдыйбы же флэтпи; акыркы жогорку жана төмөнкү чекиттер; күчтүү шамдар, узун көлөкөлөр, жуткан шамдар, пин-барлар жана доджилер. Эгер графикте сиз өзүңүз сызган сызыктар, деңгээлдер же индикаторлор болсо, аларды да эске алат.<br><br><b>2. Рыноктун чыныгы маалыматын жүктөө.</b> Скриншотто графиктин кичинекей бөлүгү гана көрүнөт. Ошондуктан сервер ошол активдин тарыхын ири биржалардан жана рыноктук маалымат булактарынан өзү жүктөйт: 1D, 4H, 1H жана 15m таймфреймдерде жүздөгөн шам. Ошентип ИИ «чоң сүрөттү» көрөт: баа азыр жылдык тренддин кайсы жеринде турат, жакын арада кандай маанилүү деңгээлдер бар.<br><br><b>3. Индикаторлорду эсептөө.</b> Ар бир таймфрейм үчүн өзүнчө эсептелет: EMA 20, 50 жана 200 (тренд жана динамикалык колдоо), RSI (ашыкча сатып алуу же сатуу, дивергенциялар), MACD (импульстун күчү), ATR (баа күнүнө орто эсеп менен канча кыймылдайт; стоп-лоссту туура коюуга керек), көлөм (кыймылды чоң акча тастыктайбы же жокпу).<br><br><b>4. Структура жана деңгээлдер.</b> Баа бир нече жолу токтогон колдоо жана каршылык аймактары, ликвиддүүлүк топтолгон жерлер (стоптор көп турган аймактар), структуранын бузулушу (BOS), тренддин өзгөрүшү, фигуралар (үч бурчтук, желек, клин, кош чоку/түп) табылат. Крипто үчүн маалымат жеткиликтүү болсо, фьючерстердин фандинги жана ачык позициялар да каралат.<br><br><b>5. Таймфреймдерди салыштыруу.</b> Эң маанилүү этап. Мисалы, 1H өйдө көрсөтүп турат, бирок 1D күчтүү каршылыктын астында турат. Мындай учурда сигналдын сапаты төмөндөйт же ИИ «күтүңүз» дейт. Бардык таймфреймдер бир багытты көрсөтүп, көлөм тастыктаса, сапат жогорулайт.<br><br><b>6. Соода планы.</b> ИИ кирүү чекитин, стоп-лоссту (структура жана ATR боюнча, кокус кыймылдан урулбай турган жерге) жана 3 максатты (жакынкы маанилүү деңгээлдер боюнча) сунуштайт. Ар бир максат үчүн тобокел/пайда катышы эсептелет. Сигналдын сапаты 1ден 10го чейин бааланат жана «сценарий жокко чыгат, эгер…» деген так шарт жазылат. Эгер жакшы кирүү жок болсо, ИИ сигнал ойлоп таппайт, ачык эле «азыр кирбеңиз» дейт.<br><br><b>7. Deep: экинчи текшерүү.</b> Deep режиминде ИИ даяр планды «каршылаш» катары кайра карайт: «бул сигнал эмне үчүн иштебей калышы мүмкүн?» Карама-каршы сценарийди салыштырып, алсыз жерлерин тапса, планды оңдойт же сапатты төмөндөтөт.<br><br>Ушул эле учурда ар бир сигнал сакталат жана кийин чыныгы баа менен текшерилет. Ошентип анализдин сапаты убакыт өткөн сайын көзөмөлдөнүп турат. Pro анализи болжол менен 10–20 секунд, Deep 25–40 секунд созулат.'],['Сигнал 100% туура болобу?','Жок. Рынокту эч ким 100% алдын ала биле албайт. Ар бир сигналда сапаты (1–10) жана «сценарий жокко чыгат» деген шарт көрсөтүлөт. Ар дайым стоп-лосс колдонуңуз.'],['Төлөмдөн кийин эмне болот?','Finik аркылуу төлөгөндөн кийин жазылуу дароо иштейт. Аккаунт түзсөңүз, каалаган телефондон кире аласыз.']],
+ disc:'Бул финансылык кеңеш эмес. Соода боюнча чечимди өзүңүз кабыл аласыз жана тобокелдик сизде.',ofr:'Ачык оферта',priv:'Купуялуулук',acc:'Кирүү',buyT:'Төлөм баракчасы ачылат',
+ oT:'Ачык оферта',oB:'<p><b>1. Жалпы.</b> Бул оферта KG.TOKEN Scan сервиси (мындан ары — Сервис) менен колдонуучунун ортосундагы шарттарды аныктайт. Төлөм жасоо офертаны толук кабыл алуу болуп саналат.</p><p><b>2. Кызмат.</b> Сервис колдонуучу жүктөгөн графиктин скриншотун жасалма интеллект жана ачык рыноктук маалыматтар аркылуу анализдейт. Анализ маалымат жана билим берүү максатында гана берилет, инвестициялык же финансылык кеңеш болуп саналбайт.</p><p><b>3. Жазылуу.</b> Тарифтер: 1 ай — 3 450 сом, 5 ай — 14 490 сом, 1 жыл — 28 990 сом. Төлөм Finik аркылуу кабыл алынат. Жазылуу төлөм тастыкталгандан кийин дароо иштейт.</p><p><b>4. Адилеттүү колдонуу.</b> Сервистин туруктуу иштеши үчүн бир аккаунтка анализдердин күндүк адилеттүү чеги колдонулат. Чек бүткөндө анализ кийинки күнү уланат.</p><p><b>5. Жоопкерчилик.</b> Соода боюнча бардык чечимдерди колдонуучу өзү кабыл алат. Сервис мүмкүн болгон чыгымдар үчүн жооп бербейт жана пайданы кепилдебейт.</p><p><b>6. Кайтаруу.</b> Санариптик кызмат төлөмдөн кийин дароо берилгендиктен, техникалык ката болгон учурдан башка учурда акча кайтарылбайт. Техникалык көйгөй болсо, WhatsApp аркылуу кайрылыңыз.</p>',
+ pT:'Купуялуулук',pB:'<p>Жүктөлгөн скриншоттор анализ үчүн гана колдонулат жана сакталбайт. Аккаунттун аты жана шифрленген сырсөз гана сакталат. Маалыматтар үчүнчү тарапка берилбейт.</p>'},
+ru:{tag:'ИИ + реальные рыночные данные',h1:'Анализ графика <em>ИИ</em> и готовый торговый сигнал',lead:'Загрузите скриншот с любой биржи или терминала. ИИ прочитает график, проверит историю актива на 1D / 4H / 1H и отметит вход, стоп-лосс и три цели прямо на вашем графике.',pick:'Выбрать скриншот',pickS:'Binance, Bybit, OKX, TradingView, MT4/MT5 — PNG или JPG',other:'＋ Другой снимок',go:'Анализировать',
+ modes:{quick:'Быстро: ключевые уровни и направление за 10 секунд.',pro:'Полный анализ: скриншот + история актива на 3 таймфреймах, индикаторы, поддержка/сопротивление.',deep:'Максимально тщательно: после Pro ИИ повторно проверяет свой вывод и сравнивает риски.'},
+ st:['Читаю скриншот','Определяю актив и таймфрейм','Загружаю рыночные данные: 1D · 4H · 1H','Считаю RSI, EMA, ATR, объём','Уровни поддержки и сопротивления','Строю торговый план','Повторная проверка (Deep)'],
+ demo:'<b>Это не настоящий анализ — ОБРАЗЕЦ.</b> После оформления подписки ИИ сделает такой же анализ по <b>вашему скриншоту</b>.',sub:'Купить Премиум',smpT:'Образец: так выглядит анализ',
+ q:'Качество сигнала',entry:'Вход',stop:'Стоп-лосс',tgt:'Цель',copy:'Копировать',copied:'Скопировано',asset:'Актив',tfk:'Таймфрейм',src:'Источник',rr:'Риск / прибыль',mtf:'По таймфреймам',why:'Почему',cancel:'Отмена сценария, если',risk:'Риски',save:'Сохранить анализ',
+ plansT:'Тарифы',plans:[['1 месяц','',3450,''],['5 месяцев','2 898 сом в месяц',14490,'−16%'],['1 год','2 416 сом в месяц',28990,'−30%']],buy:'Купить Премиум',
+ feat:['Анализ Quick, Pro и Deep','Реальная история актива: 1D · 4H · 1H','Вход, стоп и 3 цели на графике','Кыргызский и русский'],
+ faqT:'Частые вопросы',faq:[['Какие скриншоты подходят?','Любой свечной график: Binance, Bybit, OKX, TradingView, MT4/MT5. Если видны ценовая шкала и название монеты, анализ точнее.'],['Как ИИ анализирует?','Анализ состоит из 7 этапов, и на каждом работают вместе ИИ и сервер.<br><br><b>1. Чтение скриншота.</b> ИИ определяет по изображению актив (BTC, ETH, SOL, золото, валютные пары и т.д.), таймфрейм, биржу или терминал, текущую цену и ценовую шкалу. Читает структуру свечей: тренд вверх, вниз или флэт; последние максимумы и минимумы; сильные свечи, длинные тени, поглощения, пин-бары и доджи. Если на графике есть ваши линии, уровни или индикаторы, они тоже учитываются.<br><br><b>2. Загрузка реальных рыночных данных.</b> На скриншоте видна лишь небольшая часть графика. Поэтому сервер сам загружает историю актива с крупных бирж и рыночных источников данных: сотни свечей на 1D, 4H, 1H и 15m. Так ИИ видит «большую картину»: где цена находится в годовом тренде и какие важные уровни рядом.<br><br><b>3. Расчёт индикаторов.</b> Для каждого таймфрейма отдельно: EMA 20, 50 и 200 (тренд и динамическая поддержка), RSI (перекупленность, перепроданность, дивергенции), MACD (сила импульса), ATR (насколько цена в среднем движется; нужен для правильного стоп-лосса), объём (подтверждают ли движение крупные деньги).<br><br><b>4. Структура и уровни.</b> Находятся зоны поддержки и сопротивления, где цена многократно останавливалась, зоны скопления ликвидности (где стоит много стопов), слом структуры (BOS), смена тренда, фигуры (треугольник, флаг, клин, двойная вершина/дно). Для крипты, если данные доступны, учитываются фандинг фьючерсов и открытый интерес.<br><br><b>5. Сравнение таймфреймов.</b> Самый важный этап. Например, 1H показывает вверх, но на 1D цена упирается в сильное сопротивление. Тогда качество сигнала снижается или ИИ советует подождать. Когда все таймфреймы смотрят в одну сторону и объём подтверждает, качество растёт.<br><br><b>6. Торговый план.</b> ИИ предлагает точку входа, стоп-лосс (по структуре и ATR, там, где его не выбьет случайное движение) и 3 цели (по ближайшим важным уровням). Для каждой цели считается риск/прибыль. Качество сигнала оценивается от 1 до 10, и пишется чёткое условие «сценарий отменяется, если…». Если хорошего входа нет, ИИ не выдумывает сигнал, а прямо говорит «сейчас не входите».<br><br><b>7. Deep: повторная проверка.</b> В режиме Deep ИИ заново смотрит на готовый план как «оппонент»: «почему этот сигнал может не сработать?» Сравнивает противоположный сценарий и, найдя слабые места, исправляет план или снижает качество.<br><br>Каждый сигнал при этом сохраняется и потом проверяется по реальной цене, так что качество анализа контролируется со временем. Анализ Pro длится примерно 10–20 секунд, Deep — 25–40 секунд.'],['Сигнал верен на 100%?','Нет. Рынок никто не знает наперёд на 100%. В каждом сигнале есть качество (1–10) и условие отмены сценария. Всегда ставьте стоп-лосс.'],['Что после оплаты?','После оплаты через Finik подписка включается сразу. Создайте аккаунт — и входите с любого телефона.']],
+ disc:'Это не финансовый совет. Решение о сделке вы принимаете сами и несёте риск.',ofr:'Публичная оферта',priv:'Конфиденциальность',acc:'Войти',buyT:'Откроется страница оплаты',
+ oT:'Публичная оферта',oB:'<p><b>1. Общее.</b> Настоящая оферта определяет условия между сервисом KG.TOKEN Scan (далее — Сервис) и пользователем. Оплата означает полное принятие оферты.</p><p><b>2. Услуга.</b> Сервис анализирует загруженный пользователем скриншот графика с помощью искусственного интеллекта и открытых рыночных данных. Анализ носит информационный и образовательный характер и не является инвестиционной или финансовой рекомендацией.</p><p><b>3. Подписка.</b> Тарифы: 1 месяц — 3 450 сом, 5 месяцев — 14 490 сом, 1 год — 28 990 сом. Оплата принимается через Finik. Подписка активируется сразу после подтверждения оплаты.</p><p><b>4. Добросовестное использование.</b> Для стабильной работы Сервиса для одного аккаунта действует суточный лимит добросовестного использования. После его исчерпания анализ доступен на следующий день.</p><p><b>5. Ответственность.</b> Все торговые решения пользователь принимает самостоятельно. Сервис не несёт ответственности за возможные убытки и не гарантирует прибыль.</p><p><b>6. Возврат.</b> Цифровая услуга предоставляется сразу после оплаты, поэтому средства не возвращаются, кроме случаев технической ошибки. При технических проблемах обратитесь в WhatsApp.</p>',
+ pT:'Конфиденциальность',pB:'<p>Загруженные скриншоты используются только для анализа и не хранятся. Хранятся лишь имя аккаунта и зашифрованный пароль. Данные не передаются третьим лицам.</p>'}};
+let L='ky',mode='pro',img=null,plan=0;
+const $=id=>document.getElementById(id),t=()=>T[L];
+try{L=localStorage.getItem('kgs-l')||'ky'}catch(e){}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function apply(){const x=t();document.querySelectorAll('[data-t]').forEach(e=>{e.innerHTML=x[e.dataset.t]});
+ document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));$('acc').textContent=x.acc;$('mdesc').textContent=x.modes[mode];
+ $('plans').innerHTML=x.plans.map((p,i)=>`<div class="plan ${i===plan?'on':''}" data-p="${i}">${p[3]?`<span class="badge">${p[3]}</span>`:''}<div class="n"><b>${p[0]}</b><small>${p[1]}</small></div><div class="pr"><b>${p[2].toLocaleString('ru-RU')} сом</b></div></div>`).join('');
+ $('feat').innerHTML=x.feat.map(f=>`<li>${f}</li>`).join('');
+ $('faq').innerHTML=x.faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+ if(window._res)renderRes();}
+// ticker
+(function(){let h='',v=50;for(let i=0;i<48;i++){const o=v;v=Math.max(15,Math.min(90,v+(Math.random()-.45)*14));const up=v>=o;h+=`<b style="height:${Math.max(8,Math.abs(v-o)*2.4+8)}%;background:${up?'#22C55E':'#F43F5E'};opacity:${.35+i/80}"></b>`}$('ticker').innerHTML=h})();
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(!b)return;L=b.dataset.l;try{localStorage.setItem('kgs-l',L)}catch(e){}apply()};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));$('mdesc').textContent=t().modes[mode]};
+$('plans').onclick=e=>{const p=e.target.closest('.plan');if(!p)return;plan=+p.dataset.p;apply()};
+// demo chart
+function demoChart(){const c=document.createElement('canvas'),W=900,H=1100;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#0B0E11';x.fillRect(0,0,W,H);
+ x.fillStyle='#EAECEF';x.font='700 34px Montserrat';x.fillText('BTCUSDT',30,60);x.fillStyle='#848E9C';x.font='600 24px Montserrat';x.fillText('Binance · 1h',30,96);
+ x.strokeStyle='#1E2329';x.lineWidth=1;for(let i=0;i<9;i++){const y=200+i*100;x.beginPath();x.moveTo(0,y);x.lineTo(W-110,y);x.stroke();x.fillStyle='#5E6673';x.font='500 20px JetBrains Mono';x.fillText((99000-i*700).toLocaleString('en-US'),W-104,y+7)}
+ let p=95200,cx=24;const pts=[];for(let i=0;i<58;i++){const o=p;const tr=i<20?-40:i<34?15:i<46?70:30;p=o+tr+(Math.sin(i*1.7)*180)+(Math.sin(i*4.1)*120);const hi=Math.max(o,p)+60+Math.abs(Math.sin(i*2.3))*120,lo=Math.min(o,p)-60-Math.abs(Math.cos(i*1.9))*120;pts.push([o,p,hi,lo])}
+ const Y=v=>200+(99000-v)/700*100;pts.forEach(([o,c2,hi,lo],i)=>{const X=cx+i*13.2,up=c2>=o;x.strokeStyle=x.fillStyle=up?'#0ECB81':'#F6465D';x.beginPath();x.moveTo(X+4,Y(hi));x.lineTo(X+4,Y(lo));x.stroke();x.fillRect(X,Math.min(Y(o),Y(c2)),8,Math.max(2,Math.abs(Y(o)-Y(c2))))});
+ window._last=pts[pts.length-1][1];x.fillStyle='#0ECB81';x.font='800 40px JetBrains Mono';x.fillText(window._last.toLocaleString('en-US',{maximumFractionDigits:1}),30,150);window._Y=v=>Y(v)/H;x.fillStyle='#1E2329';x.fillRect(0,1050,W,50);x.fillStyle='#848E9C';x.font='600 20px Montserrat';x.fillText('Vol · RSI · MACD',30,1082);return c.toDataURL('image/jpeg',.9)}
+function showImg(src){img=src;$('drop').hidden=true;$('pv').hidden=false;$('prev').innerHTML=`<img src="${src}" alt="">`;$('go').disabled=false;$('res').hidden=true}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{window._Y=null;showImg(r.result)};r.readAsDataURL(f)};
+$('other').onclick=()=>$('file').click();
+let busy=false;
+$('go').onclick=async()=>{if(busy)return;busy=true;$('go').disabled=true;const src=demoChart();
+ const e0=Math.round(window._last/10)*10,R=[e0,e0-1100,[e0+1200,e0+2400,e0+3800]],Yf=window._Y;
+ const x=t(),res=$('res');res.hidden=false;
+ res.innerHTML=`<h3 style="margin-top:0">${x.smpT}</h3><div class="smp" id="smp"><img src="${src}" alt=""><div class="scanline"></div></div><ul class="steps" id="sst">${x.st.slice(0,6).map(s=>`<li><i></i>${s}</li>`).join('')}</ul>`;
+ res.scrollIntoView({behavior:'smooth',block:'start'});const ul=$('sst');
+ for(let i=0;i<ul.children.length;i++){ul.children[i].className='run';await new Promise(r=>setTimeout(r,850));ul.children[i].className='ok'}
+ window._res={side:'long',q:7,entry:R[0],stop:R[1],tg:R[2],asset:'BTCUSDT',tf:'1H',src:'Binance',img:src,yf:{entry:Yf(R[0]),stop:Yf(R[1]),tg:R[2].map(Yf)}};
+ renderRes();res.scrollIntoView({behavior:'smooth',block:'start'});busy=false;$('go').disabled=false};
+function drawLevels(){const r=window._res,box=$('smp');if(!box)return;const im=box.querySelector('img');box.querySelector('canvas.ov')?.remove();const c=document.createElement('canvas');c.className='ov';box.insertBefore(c,box.querySelector('.wm'));
+ const W=c.width=im.naturalWidth,H=c.height=im.naturalHeight,x=c.getContext('2d'),s=W/600;
+ const line=(yf,col,lab,dash)=>{const y=yf*H;x.setLineDash(dash?[10*s,8*s]:[]);x.strokeStyle=col;x.lineWidth=3*s;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.setLineDash([]);x.font=`800 ${15*s}px Montserrat`;const w=x.measureText(lab).width+16*s;x.fillStyle=col;x.fillRect(W-w-70*s,y-13*s,w,26*s);x.fillStyle='#fff';x.fillText(lab,W-w-62*s,y+6*s)};
+ const yf=r.yf;x.fillStyle='rgba(34,197,94,.10)';x.fillRect(0,yf.tg[2]*H,W,(yf.entry-yf.tg[2])*H);x.fillStyle='rgba(244,63,94,.12)';x.fillRect(0,yf.entry*H,W,(yf.stop-yf.entry)*H);
+ yf.tg.forEach((y,i)=>line(y,'#16A34A',(L==='ru'?'Цель ':'Максат ')+(i+1)+' · '+r.tg[i].toLocaleString('en-US'),true));line(yf.entry,'#0EA5E9',(L==='ru'?'Вход ':'Кирүү ')+r.entry.toLocaleString('en-US'));line(yf.stop,'#E11D48','Stop · '+r.stop.toLocaleString('en-US'))}
+function renderRes(){const r=window._res,x=t(),f=n=>n.toLocaleString('en-US'),risk=r.entry-r.stop,rr=i=>'1:'+((r.tg[i]-r.entry)/risk).toFixed(1);
+ const S0=f(Math.round(r.entry/100)*100-200),SL=f(r.stop),SL2=f(r.stop-800),T2=f(r.tg[1]);
+ const D={ky:{tr:'Өсүү тренди: баа EMA 50 жана EMA 200дөн жогору, 1H жана 4H экөө тең өйдө.',why:[`${S0} аймагы 3 жолу колдоо болду, азыр ошол жерден кайра көтөрүлүүдө.`,'1H RSI 54: ашыкча сатылган да, ашыкча сатып алынган да эмес — өсүүгө орун бар.','Өсүп жаткан шамдарда көлөм орточодон 1,4 эсе жогору.','4H: EMA 20 > EMA 50, тренд бузула элек.'],cancel:`1 сааттык шам ${SL} деңгээлинен төмөн жабылса, структура бузулат жана ${SL2} аймагына түшүү ыктымалдыгы көбөйөт.`,risk:`${T2} — күчтүү каршылык (1D). Ал жерде кирешенин бир бөлүгүн бекитип, стопту кирүү деңгээлине жылдырыңыз.`,mtf:[['1D','Өйдө, EMA 200 үстүндө','up','↑'],['4H','Өйдө, RSI 58','up','↑'],['1H','Коррекциядан кийин калыбына келүү','fl','→']]},
+ ru:{tr:'Восходящий тренд: цена выше EMA 50 и EMA 200, 1H и 4H направлены вверх.',why:[`Зона ${S0} трижды выступала поддержкой, цена отталкивается от неё.`,'RSI 1H = 54: ни перекупленности, ни перепроданности — есть место для роста.','Объём на растущих свечах в 1,4 раза выше среднего.','4H: EMA 20 > EMA 50, тренд не сломан.'],cancel:`Закрытие часовой свечи ниже ${SL} ломает структуру и открывает путь к ${SL2}.`,risk:`${T2} — сильное сопротивление (1D). Там зафиксируйте часть прибыли и перенесите стоп в безубыток.`,mtf:[['1D','Вверх, выше EMA 200','up','↑'],['4H','Вверх, RSI 58','up','↑'],['1H','Восстановление после коррекции','fl','→']]}}[L];
+ $('res').hidden=false;$('res').innerHTML=`<h3 style="margin-top:0">${x.smpT}</h3><div class="lock">${x.demo}<button class="go" data-sub>${x.sub}</button></div><div class="smp" id="smp"><img src="${r.img}" alt=""><div class="wm"><span>${L==='ru'?'ОБРАЗЕЦ':'ҮЛГҮ'}</span></div></div>
+ <div class="sig"><div class="side ${r.side}">${r.side==='long'?'LONG ↑':'SHORT ↓'}</div><div class="qual"><small>${x.q}</small><b>${r.q}/10</b><div class="bar"><i style="width:${r.q*10}%"></i></div></div></div>
+ ${r.tg.map((v,i)=>i).reverse().map(i=>`<div class="lv"><span class="tp">${x.tgt} ${i+1}<small>${rr(i)}</small></span><b class="mono">${f(r.tg[i])}</b><button data-c="${r.tg[i]}">${x.copy}</button></div>`).join('')}
+ <div class="lv"><span class="en">${x.entry}</span><b class="mono">${f(r.entry)}</b><button data-c="${r.entry}">${x.copy}</button></div>
+ <div class="lv"><span class="sl">${x.stop}</span><b class="mono">${f(r.stop)}</b><button data-c="${r.stop}">${x.copy}</button></div>
+ <div class="grid2"><div class="kv"><small>${x.asset}</small><b>${r.asset}</b></div><div class="kv"><small>${x.tfk}</small><b>${r.tf}</b></div><div class="kv"><small>${x.src}</small><b>${r.src}</b></div><div class="kv"><small>${x.rr}</small><b>${rr(1)}</b></div></div>
+ <h3>${x.mtf}</h3>${D.mtf.map(m=>`<div class="tf"><span class="p">${m[0]}</span><span class="t">${m[1]}</span><span class="pill ${m[2]==='up'?'up':m[2]==='dn'?'dn':'fl'}">${m[3]}</span></div>`).join('')}
+ <h3>${x.why}</h3><p class="txt" style="margin-bottom:8px">${D.tr}</p><ul class="why">${D.why.map(w=>`<li>${w}</li>`).join('')}</ul>
+ <h3>${x.cancel}</h3><div class="warn">${D.cancel}</div>
+ <h3>${x.risk}</h3><p class="txt">${D.risk}</p>
+ <button class="go" data-sub style="margin-top:16px">${x.sub}</button>`;
+ const im=$('smp').querySelector('img');if(im.complete)drawLevels();else im.onload=drawLevels}
+$('res').onclick=e=>{const b=e.target.closest('[data-c]');if(b){try{navigator.clipboard.writeText(b.dataset.c).then(()=>toast(t().copied),()=>toast(b.dataset.c))}catch(_){toast(b.dataset.c)}}if(e.target.closest('[data-sub]'))document.getElementById('plans').scrollIntoView({behavior:'smooth',block:'center'})};
+function sheet(h,b){$('mod').innerHTML=`<div class="modal"><div class="sheet"><h2>${h}<button>✕</button></h2>${b}</div></div>`}
+$('mod').onclick=e=>{if(e.target.classList.contains('modal')||e.target.closest('h2 button'))$('mod').innerHTML=''};
+$('ofr').onclick=()=>sheet(t().oT,t().oB);$('priv').onclick=()=>sheet(t().pT,t().pB);
+$('buy').onclick=()=>toast(t().buyT+' · '+t().plans[plan][2].toLocaleString('ru-RU')+' сом');
+$('dl').onclick=()=>sheet(L==='ru'?'Установить на телефон':'Телефонго орнотуу',L==='ru'?'<ol class="ish"><li><b>iPhone:</b> внизу Safari нажмите «Поделиться» ⬆️ → «На экран Домой» → «Добавить».</li><li><b>Android:</b> в Chrome нажмите ⋮ → «Установить приложение» или «Добавить на гл. экран».</li></ol><p>После этого KG.TOKEN Scan откроется с экрана телефона как приложение.</p>':'<ol class="ish"><li><b>iPhone:</b> Safari\'нин ылдыйындагы «Бөлүшүү» ⬆️ баскычын басып → «На экран Домой» → «Добавить».</li><li><b>Android:</b> Chrome\'до ⋮ басып → «Установить приложение» же «Добавить на гл. экран».</li></ol><p>Ошондон кийин KG.TOKEN Scan телефонуңуздун экранынан колдонмодой ачылат.</p>');
+$('acc').onclick=()=>toast(L==='ru'?'Вход появится после запуска':'Кирүү сайт ишке киргенде иштейт');
+apply();
+/* ===== KG.TOKEN Scan — live layer (payments, account, real analysis) ===== */
+const API='https://tilmech-pay.onrender.com';
+Object.assign(T.ky,{prem:'Премиум иштеп жатат',premTo:'чейин',needImg:'Адегенде графиктин скриншотун тандаңыз',errLimitDay:'Бүгүнкү анализ лимити бүттү. Эртең кайра улантыңыз.',errLimitMonth:'Бул айдагы анализ лимити бүттү. Кийинки айда улантыңыз же колдоого жазыңыз.',errBusy:'Мурунку анализ дагы эле жүрүп жатат, бир аз күтүңүз.',errAi:'Анализ учурунда ката чыкты. Кайра аракет кылыңыз.',errOff:'Сервис убактылуу иштебей турат. Бир аздан кийин кайталаңыз.',errNet:'Интернетти текшериңиз',
+ wait:'КҮТҮҮ',waitT:'Азыр кирбеңиз',waitFor:'Эмнени күтүү керек',sizing:'Позиция',sizingT:(p,l)=>`Депозиттин 1%ын тобокелге салсаңыз, позиция депозиттин ~${p}%ы болот. Левередж ${l}x'тен ашпасын.`,mgmt:'Позицияны башкаруу',alt:'Карама-каршы сценарий',review:'Deep текшерүү',deriv:'Фьючерстер',funding:'Фандинг',oi:'OI 24с',ls:'Long/Short',zone:'Кирүү аймагы',etype:{market:'рыноктон',limit:'лимит ордер',stop:'стоп ордер'},
+ flags:{no_market_data:'Бул актив боюнча рыноктун маалыматы табылган жок, анализ скриншотко гана таянат.',stop_too_tight_vs_atr:'Стоп волатилдүүлүккө (ATR) салыштырмалуу жакын, кокус кыймыл менен урулушу мүмкүн.',stop_very_wide:'Стоп кенен, позицияны кичирээк кылыңыз.',low_reward_risk:'Пайда/тобокел катышы төмөн.',t1_below_1r:'1-максат 1R’ден жакын.',against_htf_trend:'Сигнал 1D жана 4H трендине каршы.',crowded_longs:'Лонгдор өтө көп (фандинг жогору), кулоо тобокели бар.',crowded_shorts:'Шорттор өтө көп (фандинг терс), кескин өсүү тобокели бар.',entry_far_from_price:'Кирүү баадан өтө алыс.',not_a_chart:'Сүрөттө график табылган жок.',quality_too_low:'Сигналдын сапаты төмөн.',levels_wrong_side:'Деңгээлдер логикага туура келбейт.',incomplete_plan:'План толук эмес.'},
+ hist:'Менин анализдерим',histE:'Азырынча анализ жок',accT:'Аккаунт',accNote:'Аккаунт Премиумду сактайт: телефон алмашсаңыз же браузер тазаланса да, атыңыз менен сырсөзүңүздү жазып кайра кирүүгө болот.',accName:'Атыңыз (логин)',accPw:'Сырсөз (кеминде 4 белги)',accPw2:'Сырсөздү кайталаңыз',accReg:'Аккаунт түзүү',accIn:'Кирүү',accHave:'Аккаунтуңуз барбы? Кирүү',accNew:'Аккаунт жокпу? Түзүү',accOut:'Чыгуу',accErr:{taken:'Бул ат бош эмес, башкасын жазыңыз',bad:'Ат же сырсөз туура эмес',wait:'Аракет көп болду, 1 мүнөттөн кийин кайталаңыз',name:'Атыңызды жазыңыз (2–30 тамга)',pw:'Сырсөз кеминде 4 белги болсун',pw2:'Сырсөздөр дал келбейт'},accAfter:'Премиум иштеди! 🎉 Эми аккаунт түзүңүз, ошондо Премиум сакталат.',paidWait:'Төлөм текшерилүүдө…',paidOk:'Премиум иштеди! 🎉',payErr:'Төлөм баракчасын ачуу мүмкүн болбоду, кайталаңыз',later:'Кийинчерээк',
+ dl:{ok:'Сакталды'}});
+Object.assign(T.ru,{prem:'Премиум активен',premTo:'до',needImg:'Сначала выберите скриншот графика',errLimitDay:'Дневной лимит анализов исчерпан. Продолжите завтра.',errLimitMonth:'Лимит анализов на этот месяц исчерпан. Продолжите в следующем месяце или напишите в поддержку.',errBusy:'Предыдущий анализ ещё идёт, подождите немного.',errAi:'Во время анализа произошла ошибка. Попробуйте ещё раз.',errOff:'Сервис временно недоступен. Повторите чуть позже.',errNet:'Проверьте интернет',
+ wait:'ЖДАТЬ',waitT:'Сейчас не входить',waitFor:'Чего ждать',sizing:'Позиция',sizingT:(p,l)=>`При риске 1% депозита размер позиции ~${p}% депозита. Плечо не выше ${l}x.`,mgmt:'Управление позицией',alt:'Противоположный сценарий',review:'Проверка Deep',deriv:'Фьючерсы',funding:'Фандинг',oi:'OI 24ч',ls:'Long/Short',zone:'Зона входа',etype:{market:'по рынку',limit:'лимитный ордер',stop:'стоп-ордер'},
+ flags:{no_market_data:'Рыночные данные по этому активу не найдены, анализ основан только на скриншоте.',stop_too_tight_vs_atr:'Стоп близко относительно волатильности (ATR), может выбить случайным движением.',stop_very_wide:'Широкий стоп — уменьшите размер позиции.',low_reward_risk:'Низкое соотношение прибыль/риск.',t1_below_1r:'Цель 1 ближе 1R.',against_htf_trend:'Сигнал против тренда 1D и 4H.',crowded_longs:'Перекос в лонги (высокий фандинг), риск пролива.',crowded_shorts:'Перекос в шорты (отрицательный фандинг), риск резкого роста.',entry_far_from_price:'Вход слишком далеко от цены.',not_a_chart:'На изображении не найден график.',quality_too_low:'Низкое качество сигнала.',levels_wrong_side:'Уровни логически не согласованы.',incomplete_plan:'План неполный.'},
+ hist:'Мои анализы',histE:'Пока нет анализов',accT:'Аккаунт',accNote:'Аккаунт сохраняет Премиум: если смените телефон или очистите браузер, войдите по имени и паролю.',accName:'Ваше имя (логин)',accPw:'Пароль (минимум 4 символа)',accPw2:'Повторите пароль',accReg:'Создать аккаунт',accIn:'Войти',accHave:'Уже есть аккаунт? Войти',accNew:'Нет аккаунта? Создать',accOut:'Выйти',accErr:{taken:'Это имя занято, выберите другое',bad:'Неверное имя или пароль',wait:'Слишком много попыток, подождите минуту',name:'Введите имя (2–30 букв)',pw:'Пароль — минимум 4 символа',pw2:'Пароли не совпадают'},accAfter:'Премиум активирован! 🎉 Создайте аккаунт, чтобы Премиум сохранился.',paidWait:'Проверяем оплату…',paidOk:'Премиум активирован! 🎉',payErr:'Не удалось открыть страницу оплаты, повторите',later:'Позже',
+ dl:{ok:'Сохранено'}});
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let DEV=LS.get('kgs-dev',null);if(!/^[A-Z2-9]{6}$/.test(DEV||'')){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';DEV=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>A[b%A.length]).join('');LS.set('kgs-dev',DEV)}
+let ACC=LS.get('kgs-acc',null),SU=LS.get('kgs-su',0);
+const isPrem=()=>SU>Date.now();
+async function api(p,body){const r=await fetch(API+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'net');e.code=j.error||'net';e.status=r.status;throw e}return j}
+async function syncStatus(){try{const j=await api('/api/status?dev='+DEV+(ACC?'&token='+encodeURIComponent(ACC.token):'')+'&t='+Date.now());const was=isPrem();SU=Math.max(j.scanUntil||0,ACC&&ACC.su||0);LS.set('kgs-su',SU);paintPrem();return !was&&isPrem()}catch(e){return false}}
+function paintPrem(){const x=t();$('acc').textContent=ACC?ACC.name:x.acc;let b=$('pbadge');if(isPrem()){if(!b){b=document.createElement('div');b.id='pbadge';b.className='tag';b.style.marginLeft='8px';document.querySelector('.hero .tag').after(b)}b.innerHTML=`<i></i>${x.prem} · ${x.premTo} ${new Date(SU).toLocaleDateString('ru-RU')}`}else if(b)b.remove();renderHist()}
+// ---------- image compression ----------
+function compress(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const M=1568,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.88))};im.onerror=()=>ok(src);im.src=src})}
+// ---------- analyse ----------
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const demoGo=$('go').onclick;
+$('go').onclick=async()=>{if(!isPrem())return demoGo();if(busy)return;if(!img){toast(t().needImg);$('file').click();return}
+ busy=true;$('go').disabled=true;const x=t(),res=$('res');res.hidden=false;
+ const st=x.st.slice(0,mode==='deep'?7:6);
+ res.innerHTML=`<div class="smp" id="smp"><img src="${img}" alt=""><div class="scanline"></div></div><ul class="steps" id="sst">${st.map(s=>`<li><i></i>${s}</li>`).join('')}</ul>`;
+ res.scrollIntoView({behavior:'smooth',block:'start'});
+ let done=false,out=null,err=null;
+ (async()=>{try{const im=await compress(img);out=await api('/api/scan',{dev:DEV,token:ACC&&ACC.token,image:im,mode,lang:L})}catch(e){err=e}done=true})();
+ const per={quick:1200,pro:2600,deep:4200}[mode],ul=$('sst');
+ for(let i=0;i<ul.children.length;i++){ul.children[i].className='run';const t0=Date.now();while(!done&&Date.now()-t0<per)await sleep(120);if(done&&i<ul.children.length-1){ul.children[i].className='ok';continue}ul.children[i].className='ok'}
+ while(!done){await sleep(200)}
+ busy=false;$('go').disabled=false;
+ if(err){res.innerHTML='';res.hidden=true;const m={limit_day:x.errLimitDay,limit_month:x.errLimitMonth,busy:x.errBusy,ai:x.errAi,ai_off:x.errOff,premium:null}[err.code];if(err.code==='premium'){SU=0;LS.set('kgs-su',0);paintPrem();demoGo();return}sheet(L==='ru'?'Ошибка':'Ката',`<p>${m||x.errNet}</p>`);return}
+ const p=out.plan;p.img=img;p.t=Date.now();p.mode=mode;window._live=p;renderLive(p);
+ const H=LS.get('kgs-hist',[]);const s={...p};delete s.img;H.unshift(s);LS.set('kgs-hist',H.slice(0,15));renderHist()};
+// ---------- drawing on the user's image ----------
+function drawLive(p){const box=$('smp');if(!box||!p.y)return;const im=box.querySelector('img');box.querySelector('canvas.ov')?.remove();const c=document.createElement('canvas');c.className='ov';box.appendChild(c);
+ const W=c.width=im.naturalWidth,H=c.height=im.naturalHeight,x=c.getContext('2d'),s=W/600,px=(p.plotX&&p.plotX[1]>0.3?p.plotX[1]:.86)*W;
+ const line=(yf,col,lab,dash)=>{if(yf==null)return;const y=yf*H;x.setLineDash(dash?[10*s,8*s]:[]);x.strokeStyle=col;x.lineWidth=2.6*s;x.beginPath();x.moveTo(0,y);x.lineTo(px,y);x.stroke();x.setLineDash([]);x.font=`800 ${13*s}px Montserrat`;const w=x.measureText(lab).width+14*s;const lx=Math.max(4*s,px-w-6*s);x.fillStyle=col;x.fillRect(lx,y-12*s,w,24*s);x.fillStyle='#fff';x.fillText(lab,lx+7*s,y+5*s)};
+ const y=p.y,tg=y.targets||[];if(y.entry!=null&&y.stop!=null){const top=tg.length?tg[tg.length-1]:null;if(top!=null){x.fillStyle='rgba(34,197,94,.10)';x.fillRect(0,Math.min(top,y.entry)*H,px,Math.abs(y.entry-top)*H)}x.fillStyle='rgba(244,63,94,.13)';x.fillRect(0,Math.min(y.entry,y.stop)*H,px,Math.abs(y.stop-y.entry)*H)}
+ const f=n=>String(n);tg.forEach((yy,i)=>line(yy,'#16A34A',(L==='ru'?'Цель ':'Максат ')+(i+1)+' · '+f(p.targets[i]),true));line(y.entry,'#0EA5E9',(L==='ru'?'Вход ':'Кирүү ')+f(p.entry));line(y.stop,'#E11D48','Stop · '+f(p.stop))}
+// ---------- render real result ----------
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderLive(p,noImg){const x=t(),f=n=>String(n),W=p.decision==='wait';const res=$('res');res.hidden=false;
+ const dir={up:['up','↑'],down:['dn','↓'],range:['fl','→']};
+ const mtf=['1d','4h','1h','15m'].filter(k=>p.trend&&p.trend[k]).map(k=>{const d=dir[p.trend[k].dir]||dir.range,m=p.mtf&&p.mtf[k];return `<div class="tf"><span class="p">${k.toUpperCase()}</span><span class="t">${esc(p.trend[k].note)}${m&&m.rsi!=null?` · RSI ${m.rsi}`:''}</span><span class="pill ${d[0]}">${d[1]}</span></div>`}).join('');
+ const lv=W?'':[...p.targets.map((v,i)=>i)].reverse().map(i=>`<div class="lv"><span class="tp">${x.tgt} ${i+1}<small>1:${p.rr[i]}</small></span><b class="mono">${f(p.targets[i])}</b><button data-c="${p.targets[i]}">${x.copy}</button></div>`).join('')+`<div class="lv"><span class="en">${x.entry}<small>${esc(x.etype[p.entry_type]||'')}</small></span><b class="mono">${f(p.entry)}</b><button data-c="${p.entry}">${x.copy}</button></div><div class="lv"><span class="sl">${x.stop}<small>−${p.riskPct}%</small></span><b class="mono">${f(p.stop)}</b><button data-c="${p.stop}">${x.copy}</button></div>`;
+ const flags=(p.flags||[]).map(k=>x.flags[k]).filter(Boolean);
+ const dv=p.derivatives;const der=dv?`<h3>${x.deriv}</h3><div class="grid2">${dv.funding!=null?`<div class="kv"><small>${x.funding}</small><b>${(dv.funding*100).toFixed(4)}%</b></div>`:''}${dv.oiChg24!=null?`<div class="kv"><small>${x.oi}</small><b>${dv.oiChg24>0?'+':''}${dv.oiChg24.toFixed(1)}%</b></div>`:''}${dv.longShort!=null?`<div class="kv"><small>${x.ls}</small><b>${dv.longShort.toFixed(2)}</b></div>`:''}${dv.topLongShort!=null?`<div class="kv"><small>Top L/S</small><b>${dv.topLongShort.toFixed(2)}</b></div>`:''}</div>`:'';
+ res.innerHTML=`${noImg?'':`<div class="smp" id="smp"><img src="${p.img}" alt=""></div>`}
+ <div class="sig"><div class="side ${W?'':p.decision}" style="${W?'background:rgba(245,184,61,.12);color:var(--y);border:1px solid rgba(245,184,61,.35)':''}">${W?x.wait+' ⏸':p.decision==='long'?'LONG ↑':'SHORT ↓'}</div><div class="qual"><small>${x.q}</small><b>${p.quality}/10</b><div class="bar"><i style="width:${p.quality*10}%;${p.quality<5?'background:var(--y)':''}"></i></div></div></div>
+ <p class="txt" style="margin-bottom:6px">${esc(p.summary)}</p>
+ ${W&&p.wait_for?`<h3>${x.waitFor}</h3><div class="lock" style="margin:0">${esc(p.wait_for)}</div>`:''}
+ ${lv}
+ ${p.entry_zone&&!W?`<div class="lv"><span>${x.zone}</span><b class="mono">${f(p.entry_zone[0])} – ${f(p.entry_zone[1])}</b></div>`:''}
+ <div class="grid2"><div class="kv"><small>${x.asset}</small><b>${esc(p.symbol||'—')}</b></div><div class="kv"><small>${x.tfk}</small><b>${esc(p.tf||'—')}</b></div><div class="kv"><small>${x.src}</small><b>${esc(p.exchange||p.source||'—')}</b></div>${W?'':`<div class="kv"><small>${x.rr}</small><b>1:${p.rr[p.rr.length-1]}</b></div>`}</div>
+ ${flags.length?`<div class="warn">${flags.map(esc).join('<br>')}</div>`:''}
+ ${mtf?`<h3>${x.mtf}</h3>${mtf}`:''}
+ <h3>${x.why}</h3><ul class="why">${(p.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+ ${p.invalidation?`<h3>${x.cancel}</h3><div class="warn">${esc(p.invalidation)}</div>`:''}
+ <h3>${x.risk}</h3><ul class="why">${(p.risks||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+ ${p.sizing?`<h3>${x.sizing}</h3><p class="txt">${x.sizingT(p.sizing.positionPctOfDeposit,p.sizing.maxLeverage)}</p>`:''}
+ ${p.management&&!W?`<h3>${x.mgmt}</h3><p class="txt">${esc(p.management)}</p>`:''}
+ ${der}
+ ${p.alt_scenario?`<h3>${x.alt}</h3><p class="txt">${esc(p.alt_scenario)}</p>`:''}
+ ${p.review?`<h3>${x.review}</h3><p class="txt">${esc(p.review)}</p>`:''}
+ <p class="txt" style="color:var(--mut);font-size:12px;margin-top:16px">${t().disc}</p>`;
+ const im=res.querySelector('#smp img');if(im){if(im.complete)drawLive(p);else im.onload=()=>drawLive(p)}}
+// language switch re-renders live result
+const _apply=apply;apply=function(){_apply();if(window._live){/* keep result text from AI (language of analysis) */}paintPrem()};
+// ---------- history ----------
+function renderHist(){let s=$('hist');if(!isPrem()){if(s)s.remove();return}const H=LS.get('kgs-hist',[]),x=t();if(!s){s=document.createElement('section');s.className='card';s.id='hist';$('res').after(s)}
+ s.innerHTML=`<h3 style="margin-top:0">${x.hist}</h3>`+(H.length?H.map((p,i)=>`<div class="lv" data-h="${i}" style="cursor:pointer"><span>${esc(p.symbol||'—')} <small>${esc(p.tf||'')} · ${new Date(p.t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></span><b class="${p.decision==='long'?'tp':p.decision==='short'?'sl':''}">${p.decision==='wait'?x.wait:p.decision.toUpperCase()} · ${p.quality}/10</b></div>`).join(''):`<p class="txt" style="color:var(--mut)">${x.histE}</p>`)}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(!h)return;const p=LS.get('kgs-hist',[])[+h.dataset.h];if(p){renderLive(p,true);$('res').scrollIntoView({behavior:'smooth'})}});
+// ---------- purchase ----------
+$('buy').onclick=async()=>{const b=$('buy');if(b.disabled)return;b.disabled=true;try{const j=await api('/api/pay',{dev:DEV,plan:['sm','sh','sy'][plan],app:'scan',lang:L});location.href=j.url}catch(e){toast(t().payErr);b.disabled=false}};
+// ---------- account ----------
+function accSheet(mode){const x=t(),reg=mode==='reg';sheet(reg?x.accReg:x.accIn,`${ACC?'':''}<input id="aN" class="ain" maxlength="30" autocapitalize="words" autocomplete="username" placeholder="${x.accName}"><input id="aP" class="ain" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="${x.accPw}">${reg?`<input id="aP2" class="ain" type="password" autocomplete="new-password" placeholder="${x.accPw2}">`:''}<button class="go" id="aGo" data-m="${mode}">${reg?x.accReg:x.accIn}</button><button class="other" id="aSw" data-m="${reg?'login':'reg'}">${reg?x.accHave:x.accNew}</button><p style="color:var(--mut);font-size:12.5px;text-align:center">${x.accNote}</p>`)}
+$('mod').addEventListener('click',async e=>{const x=t();if(e.target.id==='aSw')return accSheet(e.target.dataset.m);if(e.target.id==='aOut'){api('/api/logout',{token:ACC.token,dev:DEV}).catch(()=>{});ACC=null;LS.set('kgs-acc',null);$('mod').innerHTML='';paintPrem();return}
+ if(e.target.id!=='aGo')return;const m=e.target.dataset.m,n=$('aN').value.trim().replace(/\s+/g,' '),p=$('aP').value;
+ if(n.length<2)return toast(x.accErr.name);if(p.length<4)return toast(x.accErr.pw);if(m==='reg'&&p!==$('aP2').value)return toast(x.accErr.pw2);
+ e.target.disabled=true;try{const j=await api(m==='reg'?'/api/register':'/api/login',{name:n,pw:p,dev:DEV});ACC={name:j.name,token:j.token,su:j.scanUntil||0};LS.set('kgs-acc',ACC);$('mod').innerHTML='';await syncStatus();paintPrem();toast('✓')}catch(er){e.target.disabled=false;toast(x.accErr[er.code]||x.errNet)}});
+$('acc').onclick=()=>{const x=t();if(ACC)sheet(x.accT,`<p style="font-size:16px"><b>${esc(ACC.name)}</b></p>${isPrem()?`<p>${x.prem} · ${x.premTo} ${new Date(SU).toLocaleDateString('ru-RU')}</p>`:''}<p style="color:var(--mut)">ID: ${DEV}</p><button class="other" id="aOut">${x.accOut}</button>`);else accSheet('login')};
+// ---------- after payment ----------
+(async()=>{paintPrem();if(/paid=1/.test(location.search)){history.replaceState(null,'',location.pathname);toast(t().paidWait);for(let i=0;i<20;i++){if(await syncStatus()||isPrem())break;await sleep(4000)}if(isPrem()){toast(t().paidOk);if(!ACC)setTimeout(()=>{accSheet('reg');const s=document.querySelector('.sheet h2');if(s)s.insertAdjacentHTML('afterend',`<div class="lock">${t().accAfter}</div>`)},1200)}}else syncStatus()})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncStatus()});
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const i=$('inst');if(i)i.remove()}
+
+</script>
+
+</body>
+</html>
