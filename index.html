@@ -215,6 +215,11 @@ main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 .me-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}.me-av{width:56px;height:56px;border-radius:18px;background:#14161B;color:#F5B83D;display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:inset 0 0 0 2px #F5B83D}
 .me-top b{display:block;font-size:19px}.me-top small{color:var(--mut);font-weight:700;font-size:13px}
 .me-st{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}.me-st div{background:var(--sf2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.me-st b{display:block;font-size:15px}.me-st small{font-size:11px;color:var(--mut);font-weight:700}
+
+.tgc{display:flex!important;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:linear-gradient(120deg,#229ED9,#1C7FB8)!important;border:0!important;color:#fff}
+.tgi{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center}.tgi svg{width:24px;height:24px}
+.tgx{flex:1;min-width:0}.tgx b{display:block;font-size:16px;color:#fff}.tgx small{display:block;font-size:12.5px;color:rgba(255,255,255,.85);line-height:1.35;margin-top:2px}
+.tgb{background:#fff;color:#1C7FB8;font-weight:900;font-size:13px;padding:9px 13px;border-radius:30px;flex:0 0 auto}
 </style>
 
 </head>
@@ -243,6 +248,7 @@ main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
  <section class="card" id="res" hidden></section>
 </div>
 <div class="tab" id="tab-sig">
+ <a class="card tgc" id="tgCard" href="https://t.me/kg_tokenn" target="_blank" rel="noopener"><span class="tgi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6 13.4l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6l19.1-7.4c.9-.3 1.7.2 1.5 1.4z"/></svg></span><span class="tgx"><b id="tgT"></b><small id="tgS"></small></span><span class="tgb" id="tgB"></span></a>
  <section class="card" id="sigIntro"><h3 class="lh" id="sgT"></h3><p class="ls" id="sgS"></p><button class="go" id="sgGo"></button></section>
 </div>
 <div class="tab" id="tab-learn">
@@ -523,8 +529,8 @@ draw();document.addEventListener('click',e=>{if(e.target.closest('.lang'))setTim
 })();
 </script>
 <script>
-(function(){const TX={ky:{n:['Анализ','Сигналдар','Үйрөнүү','Профиль'],sgT:'Сигналдар',sgS:'Бул жерде сиздин анализдериңиздин тарыхы жана KG.TOKEN Scan сигналдарынын чыныгы жыйынтыктары турат.',sgGo:'📊 Жаңы анализ',guest:'Конок',gs:'Аккаунт ачсаңыз, анализдер жана китеп бардык түзмөктө сакталат',login:'Кирүү / Катталуу',prem:'Премиум',cr:'Анализ',bk:'Китеп',no:'жок',yes:'бар ✓',till:'чейин'},
-ru:{n:['Анализ','Сигналы','Обучение','Профиль'],sgT:'Сигналы',sgS:'Здесь история ваших анализов и реальные результаты сигналов KG.TOKEN Scan.',sgGo:'📊 Новый анализ',guest:'Гость',gs:'С аккаунтом анализы и книга сохраняются на всех устройствах',login:'Войти / Регистрация',prem:'Премиум',cr:'Анализы',bk:'Книга',no:'нет',yes:'есть ✓',till:'до'}};
+(function(){const TX={ky:{n:['Анализ','Сигналдар','Үйрөнүү','Профиль'],sgT:'Сигналдар',sgS:'Бул жерде сиздин анализдериңиздин тарыхы жана KG.TOKEN Scan сигналдарынын чыныгы жыйынтыктары турат.',sgGo:'📊 Жаңы анализ',tgT:'KG.TOKEN Telegram канал',tgS:'Күн сайын сигналдар жана рынок боюнча жаңылыктар',tgB:'Кошулуу',guest:'Конок',gs:'Аккаунт ачсаңыз, анализдер жана китеп бардык түзмөктө сакталат',login:'Кирүү / Катталуу',prem:'Премиум',cr:'Анализ',bk:'Китеп',no:'жок',yes:'бар ✓',till:'чейин'},
+ru:{n:['Анализ','Сигналы','Обучение','Профиль'],sgT:'Сигналы',sgS:'Здесь история ваших анализов и реальные результаты сигналов KG.TOKEN Scan.',sgGo:'📊 Новый анализ',tgT:'Telegram-канал KG.TOKEN',tgS:'Сигналы и новости рынка каждый день',tgB:'Вступить',guest:'Гость',gs:'С аккаунтом анализы и книга сохраняются на всех устройствах',login:'Войти / Регистрация',prem:'Премиум',cr:'Анализы',bk:'Книга',no:'нет',yes:'есть ✓',till:'до'}};
 const G=id=>document.getElementById(id),lang=()=>{try{return localStorage.getItem('kgs-l')==='ru'?'ru':'ky'}catch(e){return 'ky'}};
 const gj=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 function me(){const X=TX[lang()],A=gj('kgs-acc',null),su=+gj('kgs-su',0)||0,cr=+gj('kgs-cr',0)||0,bk=(()=>{try{return localStorage.getItem('kgs-book')==='1'}catch(e){return false}})();
@@ -533,7 +539,7 @@ function me(){const X=TX[lang()],A=gj('kgs-acc',null),su=+gj('kgs-su',0)||0,cr=+
  <div class="me-st"><div><b>${su>Date.now()?new Date(su).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'}):X.no}</b><small>${X.prem}${su>Date.now()?' '+X.till:''}</small></div><div><b>${cr}</b><small>${X.cr}</small></div><div><b>${bk?X.yes:X.no}</b><small>${X.bk}</small></div></div>
  <button class="go" id="meAcc">${A?'👤 '+nm.replace(/</g,'&lt;'):X.login}</button>`;
  G('meAcc').onclick=()=>G('acc').click()}
-function labels(){const X=TX[lang()];document.querySelectorAll('#bnav span').forEach((s,i)=>s.textContent=X.n[i]);G('sgT').textContent=X.sgT;G('sgS').textContent=X.sgS;G('sgGo').textContent=X.sgGo;me()}
+function labels(){const X=TX[lang()];document.querySelectorAll('#bnav span').forEach((s,i)=>s.textContent=X.n[i]);G('sgT').textContent=X.sgT;G('sgS').textContent=X.sgS;G('sgGo').textContent=X.sgGo;G('tgT').textContent=X.tgT;G('tgS').textContent=X.tgS;G('tgB').textContent=X.tgB;me()}
 window.TAB=function(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='tab-'+t));document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='me')me();window.scrollTo(0,0)};
 G('bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){TAB(b.dataset.tab);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}});
 G('sgGo').onclick=()=>TAB('scan');
