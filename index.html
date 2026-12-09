@@ -276,6 +276,9 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}button,a,.topt{
 .cpst{background:var(--sf2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;font-weight:800;font-size:14px;line-height:1.5}.cpst small{font-weight:700;color:var(--mut)}
 .cpst.ok{background:color-mix(in srgb,var(--g) 16%,var(--sf));color:var(--g)}.cpst.no{background:color-mix(in srgb,var(--r) 12%,var(--sf));color:var(--r)}
 .cpdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--a);margin-right:8px;animation:cpb 1s infinite alternate}@keyframes cpb{to{opacity:.25}}
+
+.frbtn{background:linear-gradient(120deg,#229ED9,#1C7FB8)!important;color:#fff!important;border:0!important}
+.lv.lk b{color:var(--mut);letter-spacing:1px}.frlock{background:color-mix(in srgb,var(--a) 10%,var(--sf));border:1px solid color-mix(in srgb,var(--a) 40%,transparent);border-radius:14px;padding:12px;margin-top:10px}.frlock p{margin:0 0 10px;font-size:13.5px;line-height:1.45}
 </style>
 
 </head>
@@ -456,10 +459,10 @@ Object.assign(T.ru,{prem:'Премиум активен',premTo:'до',needImg:'
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let DEV=LS.get('kgs-dev',null);if(!/^[A-Z2-9]{6}$/.test(DEV||'')){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';DEV=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>A[b%A.length]).join('');LS.set('kgs-dev',DEV)}
 let ACC=LS.get('kgs-acc',null),SU=LS.get('kgs-su',0);
-let CR=+(localStorage.getItem('kgs-cr')||0)||0;const isPrem=()=>SU>Date.now();const canScan=()=>isPrem()||CR>0;const setCR=v=>{CR=Math.max(0,+v||0);try{localStorage.setItem('kgs-cr',CR)}catch(e){}};
+let CR=+(localStorage.getItem('kgs-cr')||0)||0;const isPrem=()=>SU>Date.now();let FR=+(localStorage.getItem('kgs-fr')||0)||0,TGB=null;const setFR=v=>{FR=Math.max(0,+v||0);try{localStorage.setItem('kgs-fr',FR)}catch(e){}};const canScan=()=>isPrem()||CR>0||FR>0;const setCR=v=>{CR=Math.max(0,+v||0);try{localStorage.setItem('kgs-cr',CR)}catch(e){}};
 async function api(p,body){const r=await fetch(API+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'net');e.code=j.error||'net';e.status=r.status;throw e}return j}
-async function syncStatus(){try{const j=await api('/api/status?dev='+DEV+(ACC?'&token='+encodeURIComponent(ACC.token):'')+'&t='+Date.now());const was=isPrem(),wc=CR;SU=Math.max(j.scanUntil||0,ACC&&ACC.su||0);LS.set('kgs-su',SU);setCR(j.credits||0);paintPrem();return (!was&&isPrem())||CR>wc}catch(e){return false}}
-function paintPrem(){const x=t();$('acc').textContent=ACC?ACC.name:x.acc;let b=$('pbadge');if(isPrem()){if(!b){b=document.createElement('div');b.id='pbadge';b.className='tag';document.querySelector('.hero .tag').after(b)}b.innerHTML=`<i></i>${x.prem} · ${x.premTo} ${new Date(SU).toLocaleDateString('ru-RU')}`}else if(b)b.remove();let c=$('cbadge');if(!isPrem()&&CR>0){if(!c){c=document.createElement('div');c.id='cbadge';c.className='tag';document.querySelector('.hero .tag').after(c)}c.innerHTML=`<i></i>${x.left}: ${CR}`}else if(c)c.remove();renderHist()}
+async function syncStatus(){try{const j=await api('/api/status?dev='+DEV+(ACC?'&token='+encodeURIComponent(ACC.token):'')+'&t='+Date.now());const was=isPrem(),wc=CR,wf=FR;SU=Math.max(j.scanUntil||0,ACC&&ACC.su||0);LS.set('kgs-su',SU);setCR(j.credits||0);setFR(j.free||0);TGB=j.tgBot||null;paintPrem();return (!was&&isPrem())||CR>wc||FR>wf}catch(e){return false}}
+function paintPrem(){const x=t();$('acc').textContent=ACC?ACC.name:x.acc;let b=$('pbadge');if(isPrem()){if(!b){b=document.createElement('div');b.id='pbadge';b.className='tag';document.querySelector('.hero .tag').after(b)}b.innerHTML=`<i></i>${x.prem} · ${x.premTo} ${new Date(SU).toLocaleDateString('ru-RU')}`}else if(b)b.remove();let c=$('cbadge');if(!isPrem()&&CR>0){if(!c){c=document.createElement('div');c.id='cbadge';c.className='tag';document.querySelector('.hero .tag').after(c)}c.innerHTML=`<i></i>${x.left}: ${CR}`}else if(c)c.remove();window.paintFree&&paintFree();renderHist()}
 // ---------- image compression ----------
 function compress(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{const M=1568,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.88))};im.onerror=()=>ok(src);im.src=src})}
 // ---------- analyse ----------
@@ -477,7 +480,7 @@ $('go').onclick=async()=>{if(!canScan())return demoGo();if(busy)return;if(!img){
  while(!done){await sleep(200)}
  busy=false;$('go').disabled=false;
  if(err){res.innerHTML='';res.hidden=true;const m={limit_day:x.errLimitDay,limit_month:x.errLimitMonth,busy:x.errBusy,ai:x.errAi,ai_off:x.errOff,premium:null}[err.code];if(err.code==='premium'){SU=0;LS.set('kgs-su',0);setCR(0);paintPrem();demoGo();(window.TAB&&TAB('me'),$('plans')).scrollIntoView({behavior:'smooth',block:'center'});return}sheet(L==='ru'?'Ошибка':'Ката',`<p>${m||x.errNet}</p>`);return}
- if(out.credits!=null&&!isPrem()){setCR(out.credits);paintPrem()}const p=out.plan;p.img=img;p.t=Date.now();p.mode=mode;window._live=p;renderLive(p);
+ if(out.credits!=null&&!isPrem()){setCR(out.credits);paintPrem()}if(out.free!=null){setFR(out.free);if(out.plan&&out.plan.free)try{localStorage.setItem('kgs-frused','1')}catch(e){}paintPrem()}const p=out.plan;p.img=img;p.t=Date.now();p.mode=mode;window._live=p;renderLive(p);
  const H=LS.get('kgs-hist',[]);const s={...p};delete s.img;H.unshift(s);LS.set('kgs-hist',H.slice(0,15));renderHist()};
 // ---------- drawing on the user's image ----------
 function drawLive(p0){const box=$('smp');if(!box||!p0.y)return;const p=(p0.decision==='wait'&&p0.cond&&p0.y.cond)?{...p0,decision:p0.cond.side,entry:p0.cond.entry,stop:p0.cond.stop,targets:p0.cond.targets,y:{...p0.y,...p0.y.cond},_cond:1}:p0;const im=box.querySelector('img');box.querySelector('canvas.ov')?.remove();const c=document.createElement('canvas');c.className='ov';box.appendChild(c);
@@ -509,7 +512,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function renderLive(p,noImg){const x=t(),_r=Math.abs(+p.price||+p.entry||(p.cond&&p.cond.entry)||1),_d=_r>=1000?0:_r>=10?2:_r>=1?3:_r>=0.01?5:7,f=n=>(+n).toLocaleString('en-US',{maximumFractionDigits:_d}),W=p.decision==='wait';const res=$('res');res.hidden=false;
  const dir={up:['up','↑'],down:['dn','↓'],range:['fl','→']};
  const mtf=['1d','4h','1h','15m'].filter(k=>p.trend&&p.trend[k]).map(k=>{const d=dir[p.trend[k].dir]||dir.range,m=p.mtf&&p.mtf[k];return `<div class="tf"><span class="p">${k.toUpperCase()}</span><span class="t">${esc(p.trend[k].note)}${m&&m.rsi!=null?` · RSI ${m.rsi}`:''}</span><span class="pill ${d[0]}">${d[1]}</span></div>`}).join('');
- const lv=W?'':[...p.targets.map((v,i)=>i)].reverse().map(i=>`<div class="lv"><span class="tp">${x.tgt} ${i+1}<small>1:${p.rr[i]}</small></span><b class="mono">${f(p.targets[i])}</b><button data-c="${p.targets[i]}">${x.copy}</button></div>`).join('')+`<div class="lv"><span class="en">${x.entry}<small>${esc(x.etype[p.entry_type]||'')}</small></span><b class="mono">${f(p.entry)}</b><button data-c="${p.entry}">${x.copy}</button></div><div class="lv"><span class="sl">${x.stop}<small>−${p.riskPct}%</small></span><b class="mono">${f(p.stop)}</b><button data-c="${p.stop}">${x.copy}</button></div>`;
+ const lv=W?'':p.free?window.FREELV(p,f):[...p.targets.map((v,i)=>i)].reverse().map(i=>`<div class="lv"><span class="tp">${x.tgt} ${i+1}<small>1:${p.rr[i]}</small></span><b class="mono">${f(p.targets[i])}</b><button data-c="${p.targets[i]}">${x.copy}</button></div>`).join('')+`<div class="lv"><span class="en">${x.entry}<small>${esc(x.etype[p.entry_type]||'')}</small></span><b class="mono">${f(p.entry)}</b><button data-c="${p.entry}">${x.copy}</button></div><div class="lv"><span class="sl">${x.stop}<small>−${p.riskPct}%</small></span><b class="mono">${f(p.stop)}</b><button data-c="${p.stop}">${x.copy}</button></div>`;
  const flags=(p.flags||[]).map(k=>x.flags[k]).filter(Boolean);
  const dv=p.derivatives;const der=dv?`<h3>${x.deriv}</h3><div class="grid2">${dv.funding!=null?`<div class="kv"><small>${x.funding}</small><b>${(dv.funding*100).toFixed(4)}%</b></div>`:''}${dv.oiChg24!=null?`<div class="kv"><small>${x.oi}</small><b>${dv.oiChg24>0?'+':''}${dv.oiChg24.toFixed(1)}%</b></div>`:''}${dv.longShort!=null?`<div class="kv"><small>${x.ls}</small><b>${dv.longShort.toFixed(2)}</b></div>`:''}${dv.topLongShort!=null?`<div class="kv"><small>Top L/S</small><b>${dv.topLongShort.toFixed(2)}</b></div>`:''}</div>`:'';
  res.innerHTML=`${noImg?'':`<div class="smp" id="smp"><img src="${p.img}" alt=""></div>`}
@@ -520,7 +523,7 @@ function renderLive(p,noImg){const x=t(),_r=Math.abs(+p.price||+p.entry||(p.cond
  ${(p.key_levels||[]).length?`<h3>${L==='ru'?'Ключевые уровни':'Негизги деңгээлдер'}</h3>${p.key_levels.map(k=>`<div class="lv"><span class="${k.type==='support'?'tp':k.type==='resistance'?'sl':''}" style="${k.type==='trigger'?'color:var(--y)':''}">${esc(k.label||k.type)}</span><b class="mono">${f(k.price)}</b><button data-c="${k.price}">${x.copy}</button></div>`).join('')}`:''}
  ${lv}
  ${p.entry_zone&&!W?`<div class="lv"><span>${x.zone}</span><b class="mono">${f(p.entry_zone[0])} – ${f(p.entry_zone[1])}</b></div>`:''}
- <div class="grid2"><div class="kv"><small>${x.asset}</small><b>${esc(p.symbol||'—')}</b></div><div class="kv"><small>${x.tfk}</small><b>${esc(p.tf||'—')}</b></div><div class="kv"><small>${x.src}</small><b>${esc(p.exchange||p.source||'—')}</b></div>${W?'':`<div class="kv"><small>${x.rr}</small><b>1:${p.rr[p.rr.length-1]}</b></div>`}</div>
+ <div class="grid2"><div class="kv"><small>${x.asset}</small><b>${esc(p.symbol||'—')}</b></div><div class="kv"><small>${x.tfk}</small><b>${esc(p.tf||'—')}</b></div><div class="kv"><small>${x.src}</small><b>${esc(p.exchange||p.source||'—')}</b></div>${W?'':`<div class="kv"><small>${x.rr}</small><b>${p.free?'🔒':'1:'+p.rr[p.rr.length-1]}</b></div>`}</div>
  ${flags.length?`<div class="warn">${flags.map(esc).join('<br>')}</div>`:''}
  ${mtf?`<h3>${x.mtf}</h3>${mtf}`:''}
  <h3>${x.why}</h3><ul class="why">${(p.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
@@ -1259,5 +1262,21 @@ function inject(){const x=X();
 inject();document.addEventListener('click',e=>{if(e.target.closest('.lang'))setTimeout(inject,80)});setInterval(inject,3000);
 })();
 
+</script><script>
+(function(){const T={ky:{btn:'🎁 Бекер анализ — Telegram аркылуу',badge:'🎁 Бекер анализ',lim:'Бүгүнкү бекер анализдер бүттү. Эртең кайра аракет кылыңыз.',err:'Ката. Кайра аракет кылыңыз',lock:'Стоп жана 3 максат толук сигналда ачылат',open:'🔓 Толук сигналды ачуу',tgt:'Максат',stop:'Стоп',entry:'Кирүү',note:'Бул бекер Pro анализ. Стоп жана 3 максат толук сигналда ачылат.'},
+ru:{btn:'🎁 Бесплатный анализ — через Telegram',badge:'🎁 Бесплатный анализ',lim:'Бесплатные анализы на сегодня закончились. Попробуйте завтра.',err:'Ошибка. Попробуйте ещё раз',lock:'Стоп и 3 цели открываются в полном сигнале',open:'🔓 Открыть полный сигнал',tgt:'Цель',stop:'Стоп',entry:'Вход',note:'Это бесплатный Pro-анализ. Стоп и 3 цели открываются в полном сигнале.'}};
+const X=()=>T[(typeof L!=='undefined'&&L==='ru')?'ru':'ky'],G=id=>document.getElementById(id);
+const used=()=>{try{return localStorage.getItem('kgs-frused')==='1'}catch(e){return false}};
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+window.FREELV=function(p,f){const x=X();return `<div class="lv"><span class="en">${x.entry}</span><b class="mono">${f(p.entry)}</b><button data-c="${p.entry}">⧉</button></div>`+[3,2,1].map(i=>`<div class="lv lk"><span class="tp">${x.tgt} ${i}</span><b class="mono">🔒 ••••••</b></div>`).join('')+`<div class="lv lk"><span class="sl">${x.stop}</span><b class="mono">🔒 ••••••</b></div><div class="frlock"><p>${x.note}</p><button class="go" id="frOpen">${x.open}</button></div>`};
+document.addEventListener('click',e=>{if(e.target.closest('#frOpen')){window.TAB&&TAB('me');setTimeout(()=>{const p=G('plans');p&&p.scrollIntoView({behavior:'smooth',block:'center'})},120)}});
+window.paintFree=function(){const x=X(),go=G('go');if(!go)return;let b=G('freeBtn');const show=!isPrem()&&!(CR>0)&&!(FR>0)&&TGB&&!used();
+ if(show){if(!b){b=document.createElement('button');b.id='freeBtn';b.className='other cpbtn frbtn';go.after(b);b.onclick=start}b.textContent=x.btn;b.hidden=false}else if(b)b.hidden=true;
+ let fb=G('frbadge');if(!isPrem()&&!(CR>0)&&FR>0){if(!fb){fb=document.createElement('div');fb.id='frbadge';fb.className='tag';const h=document.querySelector('.hero .tag');h&&h.after(fb)}fb.innerHTML=`<i></i>${x.badge}: ${FR}`}else if(fb)fb.remove()};
+async function start(){const b=G('freeBtn');if(b.disabled)return;b.disabled=true;try{const j=await api('/api/free/start',{dev:DEV});try{sessionStorage.setItem('kgs-frwait','1')}catch(e){}location.href=j.url}catch(e){toast(e.code==='limit'?X().lim:X().err)}finally{setTimeout(()=>{b.disabled=false},1500)}}
+async function back(){let w=false;try{w=sessionStorage.getItem('kgs-frwait')==='1'||/[?&]free=1/.test(location.search)}catch(e){}if(!w)return;for(let i=0;i<6;i++){await syncStatus();if(FR>0){try{sessionStorage.removeItem('kgs-frwait')}catch(e){}window.TAB&&TAB('scan');toast(X().badge+' ✓');break}await new Promise(r=>setTimeout(r,2500))}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});document.addEventListener('click',e=>{if(e.target.closest('.lang'))setTimeout(paintFree,80)});
+setTimeout(()=>{paintFree();back()},1200);
+})();
 </script></body>
 </html>
