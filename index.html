@@ -526,7 +526,7 @@ function renderLive(p,noImg){const x=t(),_r=Math.abs(+p.price||+p.entry||(p.cond
  <div class="grid2"><div class="kv"><small>${x.asset}</small><b>${esc(p.symbol||'—')}</b></div><div class="kv"><small>${x.tfk}</small><b>${esc(p.tf||'—')}</b></div><div class="kv"><small>${x.src}</small><b>${esc(p.exchange||p.source||'—')}</b></div>${W?'':`<div class="kv"><small>${x.rr}</small><b>${p.free?'🔒':'1:'+p.rr[p.rr.length-1]}</b></div>`}</div>
  ${flags.length?`<div class="warn">${flags.map(esc).join('<br>')}</div>`:''}
  ${mtf?`<h3>${x.mtf}</h3>${mtf}`:''}
- <h3>${x.why}</h3><ul class="why">${(p.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+ ${window.HISTB?window.HISTB(p):''} <h3>${x.why}</h3><ul class="why">${(p.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
  ${p.invalidation?`<h3>${x.cancel}</h3><div class="warn">${esc(p.invalidation)}</div>`:''}
  <h3>${x.risk}</h3><ul class="why">${(p.risks||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
  ${p.sizing?`<h3>${x.sizing}</h3><p class="txt">${x.sizingT(p.sizing.positionPctOfDeposit,p.sizing.maxLeverage)}</p>`:''}
@@ -1279,5 +1279,9 @@ async function back(){if(await claim())return;let w=false;try{w=sessionStorage.g
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});document.addEventListener('click',e=>{if(e.target.closest('.lang'))setTimeout(paintFree,80)});
 setTimeout(()=>{paintFree();back()},1200);
 })();
-</script></body>
+</script><script>window.HISTB=function(p){try{const ru=(localStorage.getItem('kgs-l')||'ru')==='ru',e=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),side=p.decision==='short'?(ru?'шорт':'шорт'):(ru?'лонг':'лонг');let h='';const H=p.hist,B=p.btc,V=p.vol;
+if(H&&H.n){const c=H.tp1Pct>=60?'var(--g)':H.tp1Pct<45?'var(--r)':'var(--ink)';h+=`<div class="kv" style="grid-column:1/-1"><small>${ru?'История монеты':'Монетанын тарыхы'}</small><b style="color:${c}">${ru?`Похожих ситуаций: ${H.n} за ${H.days} дн. ${side} до TP1 дошёл в ${H.tp1} (${H.tp1Pct}%)`:`Окшош кырдаал: ${H.days} күндө ${H.n} жолу. ${side} TP1ге ${H.tp1} жолу жеткен (${H.tp1Pct}%)`}${H.tp2Pct!=null?` · TP2 ${H.tp2Pct}%`:''}</b></div>`}
+if(B){const tr=t=>t==='up'?'↑':t==='down'?'↓':'→';h+=`<div class="kv"><small>Bitcoin</small><b>1H ${tr(B.trend1h)} · 4H ${tr(B.trend4h)} · 24ч ${B.chg24h!=null?(B.chg24h>0?'+':'')+B.chg24h+'%':'—'}</b></div><div class="kv"><small>${ru?'Связь с BTC':'BTC менен байланыш'}</small><b>${B.corr==null?'—':B.corr>=0.6?(ru?'сильная':'күчтүү'):B.corr>=0.3?(ru?'средняя':'орточо'):(ru?'слабая':'начар')}${B.corr!=null?` (${B.corr})`:''}</b></div>`}
+if(V&&V.regime!=='normal'){h+=`<div class="kv" style="grid-column:1/-1"><small>${ru?'Волатильность':'Туруксуздук'}</small><b style="color:var(--y)">${V.regime==='after_pump'?(ru?`После пампа (${V.chg24h>0?'+':''}${V.chg24h}% за 24ч): не догоняйте цену`:`Памптан кийин (24с ${V.chg24h>0?'+':''}${V.chg24h}%): бааны кууп кирбеңиз`):(ru?`После дампа (${V.chg24h}% за 24ч): возможен резкий отскок`:`Дамптан кийин (24с ${V.chg24h}%): кескин секирик болушу мүмкүн`)}</b></div>`}
+return h?`<h3>${ru?'Данные рынка':'Рыноктун маалыматы'}</h3><div class="grid2" style="margin-top:0">${h}</div>`:''}catch(_){return ''}};</script></body>
 </html>
