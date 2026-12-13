@@ -19,6 +19,7 @@
 .buyrow{display:flex;gap:8px;align-items:stretch;margin-top:12px}.buyrow .go,.buyrow .cpbtn{margin:0!important}.buyrow #buy{flex:1.5}.buyrow #buyC{flex:1;font-size:13px;padding:10px 8px;border-radius:14px}
 #buy{background:linear-gradient(135deg,#F7C14F,#E58A00)!important;color:#1A1205!important;box-shadow:0 4px 0 #A35F00!important;font-size:16px;padding:14px 10px}
 .sgr2{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}.sgp{font-size:15px;font-weight:900}.sgp.w{color:var(--g)}.sgp.l{color:var(--r)}
+.sglist{max-height:calc(7 * 76px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:12px}.sglist.full{max-height:none;overflow:visible}.sgld{text-align:center;color:var(--mut);padding:8px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -568,7 +569,7 @@ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){const
 const ru=()=>{try{return typeof L!=='undefined'?L==='ru':localStorage.getItem('kgs-l')==='ru'}catch(e){return false}};
 const sec=document.createElement('section');sec.className='card';sec.id='results';
 const draw=()=>{const R=ru();sec.innerHTML=`<h3 style="margin:0 0 4px">${R?'Результаты сигналов':'Сигналдардын жыйынтыгы'}</h3><p style="margin:0 0 12px;color:var(--mut);font-size:13px">${R?'Реальная проверка по рынку, автоматически':'Рынок боюнча автоматтык чыныгы текшерүү'}</p>
-<div style="display:flex;gap:10px;margin-bottom:12px"><div style="flex:1;background:var(--sf2);border-radius:14px;padding:12px"><b style="font-size:24px;color:var(--g)">${j.win}/${j.closed}</b><div style="font-size:12px;color:var(--mut)">${R?'дошли до цели':'максатка жетти'}</div></div><div style="flex:1;background:var(--sf2);border-radius:14px;padding:12px"><b style="font-size:24px">${Math.round(j.rate)}%</b><div style="font-size:12px;color:var(--mut)">${R?'точность':'тактык'}</div></div></div>`};
+<div style="display:flex;gap:10px;margin-bottom:12px"><div style="flex:1;background:var(--sf2);border-radius:14px;padding:12px"><b style="font-size:24px;color:var(--g)">${j.win}/${j.closed}</b><div style="font-size:12px;color:var(--mut)">${R?'дошли до цели':'максатка жетти'}</div></div><div style="flex:1;background:var(--sf2);border-radius:14px;padding:12px"><b style="font-size:24px">${Math.round(j.rate)}%</b><div style="font-size:12px;color:var(--mut)">${R?'точность':'тактык'}</div></div></div>${j.plusN!=null?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px"><div style="background:var(--sf2);border-radius:14px;padding:12px"><b style="font-size:20px;color:var(--g)">+${(+j.plusPct).toFixed(1)}%</b><div style="font-size:12px;color:var(--mut)">${R?'Плюс':'Плюс'}: ${j.plusN} ${R?'сделок':'сделка'}</div></div><div style="background:var(--sf2);border-radius:14px;padding:12px"><b style="font-size:20px;color:var(--r)">${(+j.minusPct).toFixed(1)}%</b><div style="font-size:12px;color:var(--mut)">${R?'Минус':'Минус'}: ${j.minusN} ${R?'сделок':'сделка'}</div></div></div><div style="background:var(--sf2);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--mut);font-weight:700">${R?'Итого (без плеча)':'Жалпы (плечосуз)'}</span><b style="font-size:20px;color:${j.totalPct>=0?'var(--g)':'var(--r)'}">${j.totalPct>0?'+':''}${(+j.totalPct).toFixed(1)}%</b></div>`:''}`};
 draw();const pc=document.getElementById('plans').closest('section,.card');document.getElementById('tab-sig').insertBefore(sec,document.getElementById('sigAll'));
 document.addEventListener('click',e=>{if(e.target.closest('.lang'))setTimeout(draw,50)})}catch(e){}})();
 </script>
@@ -625,9 +626,13 @@ const fmt=v=>{v=+v;if(!isFinite(v))return'—';const a=Math.abs(v);return v.toFi
 const dt=t=>{const d=new Date(t);return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};
 const cls=st=>/^tp/.test(st)?'w':st==='sl'?'l':'n';
 function row(s){return `<button class="sgr" data-sid="${s.id}"><span class="sgl"><b>${s.sym}</b> <i class="${s.side==='long'?'lg':'sh'}">${s.side.toUpperCase()}</i><small>${dt(s.t)}</small></span><span class="sgr2">${s.pct!=null?`<b class="sgp ${s.pct>0?'w':'l'}">${s.pct>0?'+':''}${(+s.pct).toFixed(2)}%</b>`:''}<span class="sgs ${cls(s.st)}">${X().st[s.st]||s.st}</span></span></button>`}
-function render(){const x=X();G('sigAll').innerHTML=`<h3 class="lh">${x.all}</h3><p class="ls">${x.allS}</p>`+(LIST.length?LIST.map(row).join(''):`<p class="cno">${x.empty}</p>`)+(MORE?`<button class="other" id="sgMore" style="width:100%;margin-top:6px">${x.more}</button>`:'');
- const m=G('sgMore');if(m)m.onclick=()=>load(LIST[LIST.length-1].t)}
-async function load(before){try{const r=await fetch(API+'/api/signals?limit=7'+(before?'&before='+before:'')+'&t='+Date.now());const j=await r.json();LIST=before?LIST.concat(j.list):j.list;MORE=j.more;render()}catch(e){}}
+let FULL=false,LOADING=false;
+function render(){const x=X(),R=lang()==='ru',old=G('sgList'),st=old?old.scrollTop:0;G('sigAll').innerHTML=`<h3 class="lh">${x.all}</h3><p class="ls">${x.allS}</p>`+(LIST.length?`<div class="sglist${FULL?' full':''}" id="sgList">${LIST.map(row).join('')}${MORE?`<div class="sgld">…</div>`:''}</div><button class="other" id="sgFull" style="width:100%;margin-top:8px">${FULL?(R?'Свернуть ↑':'Жыйноо ↑'):(R?'Показать все ↓':'Баарын көрсөтүү ↓')}</button>`:`<p class="cno">${x.empty}</p>`);
+ const L2=G('sgList');if(L2){L2.scrollTop=st;L2.onscroll=()=>{if(MORE&&!LOADING&&L2.scrollTop+L2.clientHeight>L2.scrollHeight-80)more()}}
+ const f=G('sgFull');if(f)f.onclick=async()=>{FULL=!FULL;if(FULL){while(MORE){await more()}}render();if(!FULL)G('sigAll').scrollIntoView({block:'start'})}}
+async function more(){if(LOADING||!MORE||!LIST.length)return;LOADING=true;try{await load(LIST[LIST.length-1].t)}finally{LOADING=false}}
+document.addEventListener('click',e=>{const n=e.target.closest('nav button,.nav button,[data-tab]');if(n&&FULL){FULL=false;render()}});
+async function load(before){try{const r=await fetch(API+'/api/signals?limit=14'+(before?'&before='+before:'')+'&t='+Date.now());const j=await r.json();LIST=before?LIST.concat(j.list):j.list;MORE=j.more;render()}catch(e){}}
 
 /* ---- drawing ---- */
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src})}
