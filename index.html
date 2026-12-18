@@ -652,13 +652,14 @@ function img2(img,d,Y){const bars=d.bars||[];
  if(!img||!Y){return standalone(d)}
  const W=img.naturalWidth,H=img.naturalHeight,ext=Math.round(W*.62),fs=Math.round(W/38),py=p=>Y(p)*H;
  let lo=0,hi=H;bars.forEach(b=>{lo=Math.min(lo,py(b.h)-fs*2,py(b.l)-fs*2);hi=Math.max(hi,py(b.l)+fs*2,py(b.h)+fs*2)});levels(d).forEach(l=>{lo=Math.min(lo,py(l.p)-fs*1.5);hi=Math.max(hi,py(l.p)+fs*1.5)});
- lo=Math.max(lo,-H*.8);hi=Math.min(hi,H*1.8);const off=-lo,CH=Math.round(hi-lo),c=document.createElement('canvas');c.width=W+ext;c.height=CH;const x=c.getContext('2d');
+ if(d.pct!=null&&/^tp|^sl$/.test(d.st))lo=Math.min(lo,-fs*5);lo=Math.max(lo,-H*.8);hi=Math.min(hi,H*1.8);const off=-lo,CH=Math.round(hi-lo),c=document.createElement('canvas');c.width=W+ext;c.height=CH;const x=c.getContext('2d');
  const [r,g,b]=bgOf(img),bg=`rgb(${r},${g},${b})`,dark=r+g+b<380;x.fillStyle=bg;x.fillRect(0,0,c.width,CH);x.drawImage(img,0,off);
  const Yp=p=>py(p)+off,px=(d.plotX&&d.plotX[1]?d.plotX[1]:.86)*W;
  x.fillStyle=dark?'rgba(255,255,255,.035)':'rgba(0,0,0,.03)';x.fillRect(W,0,ext,CH);
  drawLevels(x,Yp,px*0.62,W+ext,d,fs);
  x.strokeStyle=dark?'rgba(255,255,255,.45)':'rgba(0,0,0,.4)';x.setLineDash([fs/3,fs/3]);x.lineWidth=2;x.beginPath();x.moveTo(W,0);x.lineTo(W,CH);x.stroke();x.setLineDash([]);
  x.font=`800 ${fs}px Montserrat,Arial,sans-serif`;x.fillStyle=dark?'#fff':'#14161B';x.textBaseline='top';x.fillText('▶ '+X().ana+' · '+dt(d.t),W+fs*.6,fs*.6);
+ if(d.pct!=null&&/^tp|^sl$/.test(d.st)){const win=/^tp/.test(d.st),t=(win?'TP'+d.hit+' ✓ +':'SL ✕ −')+Math.abs(d.pct).toFixed(2)+'%';x.font=`900 ${fs*1.5}px Montserrat,Arial,sans-serif`;const w=x.measureText(t).width+fs*1.6,h=fs*2.4,bx=W+ext-w-fs*.6,by=fs*2.2;x.fillStyle=win?GR:RD;x.beginPath();x.roundRect?x.roundRect(bx,by,w,h,fs*.5):x.rect(bx,by,w,h);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,bx+fs*.8,by+h/2+1);x.textBaseline='top'}
  const n=bars.length,slot=(ext-fs*7)/Math.max(n,12),bw=Math.max(2,slot*.62);let endI=-1;
  bars.forEach((k,i)=>{const cx=W+fs*1.2+i*slot+slot/2,up=k.c>=k.o,col=up?GR:RD;x.strokeStyle=col;x.lineWidth=Math.max(1.5,bw/5);x.beginPath();x.moveTo(cx,Yp(k.h));x.lineTo(cx,Yp(k.l));x.stroke();const t=Math.min(Yp(k.o),Yp(k.c)),h=Math.max(2,Math.abs(Yp(k.o)-Yp(k.c)));x.fillStyle=col;x.fillRect(cx-bw/2,t,bw,h);if(d.ct&&k.t<=d.ct)endI=i});
  if(endI>=0&&/^tp|^sl$/.test(d.st)){const k=bars[endI],cx=W+fs*1.2+endI*slot+slot/2,win=/^tp/.test(d.st),yy=win?Yp(d.targets[Math.max(0,d.hit-1)]):Yp(d.stop);
