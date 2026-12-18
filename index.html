@@ -20,6 +20,7 @@
 #buy{background:linear-gradient(135deg,#F7C14F,#E58A00)!important;color:#1A1205!important;box-shadow:0 4px 0 #A35F00!important;font-size:16px;padding:14px 10px}
 .sgr2{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}.sgp{font-size:15px;font-weight:900}.sgp.w{color:var(--g)}.sgp.l{color:var(--r)}
 .sglist{max-height:calc(7 * 76px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:12px}.sglist.full{max-height:none;overflow:visible}.sgld{text-align:center;color:var(--mut);padding:8px}
+.ownbar{margin-top:14px;padding:12px;border-radius:16px;border:1.5px dashed var(--y);background:var(--sf2)}.ownh{font-size:12px;font-weight:800;color:var(--mut);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}.ownr{display:flex;gap:8px}.ownr .ownb{flex:1;margin:0!important;font-size:14px;padding:12px 6px}.ownr .ownb:disabled{opacity:.6}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -485,7 +486,7 @@ $('go').onclick=async()=>{if(!canScan())return demoGo();if(busy)return;if(!img){
  while(!done){await sleep(200)}
  busy=false;$('go').disabled=false;
  if(err){res.innerHTML='';res.hidden=true;const m={limit_day:x.errLimitDay,no_bonus:null,limit_month:x.errLimitMonth,busy:x.errBusy,ai:x.errAi,ai_off:x.errOff,premium:null}[err.code];if(err.code==='no_bonus'){setBon(0,BONP);paintPrem();toast(L==='ru'?'Бонусы закончились — продлите подписку или докупите бонусы':'Бонустар бүттү — жазылууну узартыңыз же бонус сатып алыңыз');(window.TAB&&TAB('scan'),$('plans')).scrollIntoView({behavior:'smooth'})}else if(err.code==='premium'){SU=0;LS.set('kgs-su',0);setCR(0);paintPrem();demoGo();(window.TAB&&TAB('scan'),$('plans')).scrollIntoView({behavior:'smooth',block:'center'});return}sheet(L==='ru'?'Ошибка':'Ката',`<p>${m||x.errNet}</p>`);return}
- if(out.credits!=null&&!isPrem()){setCR(out.credits);paintPrem()}if(out.free!=null){setFR(out.free);if(out.plan&&out.plan.free)try{localStorage.setItem('kgs-frused','1')}catch(e){}paintPrem()}const p=out.plan;p.img=img;p.t=Date.now();p.mode=mode;window._live=p;renderLive(p);
+ if(out.credits!=null&&!isPrem()){setCR(out.credits);paintPrem()}if(out.free!=null){setFR(out.free);if(out.plan&&out.plan.free)try{localStorage.setItem('kgs-frused','1')}catch(e){}paintPrem()}const p=out.plan;p.img=img;p.t=Date.now();p.mode=mode;window._live=p;renderLive(p);if(out.owner&&out.owner.sig)ownerBar(out.owner);
  const H=LS.get('kgs-hist',[]);const s={...p};delete s.img;H.unshift(s);LS.set('kgs-hist',H.slice(0,15));renderHist()};
 // ---------- drawing on the user's image ----------
 function drawLive(p0){const box=$('smp');if(!box||!p0.y)return;const p=(p0.decision==='wait'&&p0.cond&&p0.y.cond)?{...p0,decision:p0.cond.side,entry:p0.cond.entry,stop:p0.cond.stop,targets:p0.cond.targets,y:{...p0.y,...p0.y.cond},_cond:1}:p0;const im=box.querySelector('img');box.querySelector('canvas.ov')?.remove();const c=document.createElement('canvas');c.className='ov';box.appendChild(c);
@@ -1297,5 +1298,16 @@ setTimeout(()=>{paintFree();back()},1200);
 if(H&&H.n){const c=H.tp1Pct>=60?'var(--g)':H.tp1Pct<45?'var(--r)':'var(--ink)';h+=`<div class="kv" style="grid-column:1/-1"><small>${ru?'История монеты':'Монетанын тарыхы'}</small><b style="color:${c}">${ru?`Похожих ситуаций: ${H.n} за ${H.days} дн. ${side} до TP1 дошёл в ${H.tp1} (${H.tp1Pct}%)`:`Окшош кырдаал: ${H.days} күндө ${H.n} жолу. ${side} TP1ге ${H.tp1} жолу жеткен (${H.tp1Pct}%)`}${H.tp2Pct!=null?` · TP2 ${H.tp2Pct}%`:''}</b></div>`}
 if(B){const tr=t=>t==='up'?'↑':t==='down'?'↓':'→';h+=`<div class="kv"><small>Bitcoin</small><b>1H ${tr(B.trend1h)} · 4H ${tr(B.trend4h)} · 24ч ${B.chg24h!=null?(B.chg24h>0?'+':'')+B.chg24h+'%':'—'}</b></div><div class="kv"><small>${ru?'Связь с BTC':'BTC менен байланыш'}</small><b>${B.corr==null?'—':B.corr>=0.6?(ru?'сильная':'күчтүү'):B.corr>=0.3?(ru?'средняя':'орточо'):(ru?'слабая':'начар')}${B.corr!=null?` (${B.corr})`:''}</b></div>`}
 if(V&&V.regime!=='normal'){h+=`<div class="kv" style="grid-column:1/-1"><small>${ru?'Волатильность':'Туруксуздук'}</small><b style="color:var(--y)">${V.regime==='after_pump'?(ru?`После пампа (${V.chg24h>0?'+':''}${V.chg24h}% за 24ч): не догоняйте цену`:`Памптан кийин (24с ${V.chg24h>0?'+':''}${V.chg24h}%): бааны кууп кирбеңиз`):(ru?`После дампа (${V.chg24h}% за 24ч): возможен резкий отскок`:`Дамптан кийин (24с ${V.chg24h}%): кескин секирик болушу мүмкүн`)}</b></div>`}
-return h?`<h3>${ru?'Данные рынка':'Рыноктун маалыматы'}</h3><div class="grid2" style="margin-top:0">${h}</div>`:''}catch(_){return ''}};</script></body>
+return h?`<h3>${ru?'Данные рынка':'Рыноктун маалыматы'}</h3><div class="grid2" style="margin-top:0">${h}</div>`:''}catch(_){return ''}};</script><script>
+// owner (Рус) account: send the signal to the VIP / free channel by hand
+function ownerBar(o){const res=document.getElementById('res');if(!res)return;const ru=(localStorage.getItem('kgs-l')||'ru')==='ru';
+ const box=document.createElement('div');box.className='ownbar';
+ const vipTxt=o.auto?(ru?'✓ Отправлен в VIP-канал':'✓ VIP каналга кетти'):(ru?'📤 В VIP-канал':'📤 VIP каналга жиберүү');
+ box.innerHTML=`<div class="ownh">${ru?'Только для вас':'Сиз үчүн гана'} · ${ru?'качество':'сапат'} ${o.q}/10</div><div class="ownr"><button class="go ownb" data-to="vip" ${o.auto?'disabled':''}>${vipTxt}</button><button class="go ownb" data-to="free">${ru?'📢 В бесплатный канал':'📢 Бекер каналга'}</button></div>`;
+ res.appendChild(box);
+ box.querySelectorAll('.ownb').forEach(b=>b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const old=b.textContent;b.textContent='…';
+  try{const r=await fetch(API+'/api/vipsend',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dev:DEV,token:ACC&&ACC.token,id:o.sig,to:b.dataset.to})});const j=await r.json();
+   if(j.ok){b.textContent=b.dataset.to==='vip'?(ru?'✓ Отправлен в VIP':'✓ VIP каналга кетти'):(ru?'✓ Отправлен в бесплатный':'✓ Бекер каналга кетти')}else{b.disabled=false;b.textContent=old;toast((ru?'Не отправлено: ':'Жиберилген жок: ')+(j.error||r.status))}}
+  catch(e){b.disabled=false;b.textContent=old;toast(ru?'Ошибка сети':'Тармак катасы')}})}
+</script></body>
 </html>
